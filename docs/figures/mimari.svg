@@ -1,0 +1,99 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 640" font-family="Segoe UI, Arial, sans-serif">
+<defs>
+<marker id="ok" markerUnits="userSpaceOnUse" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto"><path d="M0,0 L9,5 L0,10 Z" fill="#64748B"/></marker>
+</defs>
+<rect width="960" height="640" fill="#FFFFFF"/>
+<text x="30" y="34" font-size="18" font-weight="700" fill="#0F172A">RotaİST — Katmanlı Mimari</text>
+<text x="30" y="52" font-size="11.5" fill="#64748B">Bağımlılık yönü yalnızca aşağıya: arayüzler çekirdeği bilir, çekirdek arayüzleri bilmez.</text>
+
+<!-- SUNUM -->
+<text x="100" y="82" font-size="10.5" font-weight="700" fill="#6366F1" letter-spacing="1">SUNUM KATMANI</text>
+<rect x="100" y="92" width="290" height="56" rx="10" fill="#EEF2FF" stroke="#6366F1" stroke-width="1.5"/>
+<text x="245" y="115" font-size="13.5" font-weight="700" fill="#1E1B4B" text-anchor="middle">rotaist-cli</text>
+<text x="245" y="133" font-size="10" fill="#4B5563" text-anchor="middle">Türkçe menü · ANSI renkli rota çıktısı · betik modu</text>
+<rect x="430" y="92" width="330" height="56" rx="10" fill="#EEF2FF" stroke="#6366F1" stroke-width="1.5"/>
+<text x="595" y="115" font-size="13.5" font-weight="700" fill="#1E1B4B" text-anchor="middle">rotaist-gui  (SFML + Dear ImGui)</text>
+<text x="595" y="133" font-size="10" fill="#4B5563" text-anchor="middle">şematik harita · paneller · düzenleme modu · animasyon</text>
+<line x1="245" y1="148" x2="245" y2="196" stroke="#94A3B8" stroke-width="1.6" marker-end="url(#ok)"/>
+<line x1="595" y1="148" x2="595" y2="196" stroke="#94A3B8" stroke-width="1.6" marker-end="url(#ok)"/>
+
+<!-- SERVIS -->
+<text x="100" y="192" font-size="10.5" font-weight="700" fill="#059669" letter-spacing="1">SERVİS KATMANI</text>
+<g font-size="12" font-weight="600" fill="#064E3B" text-anchor="middle">
+<rect x="100" y="202" width="150" height="52" rx="9" fill="#ECFDF5" stroke="#10B981" stroke-width="1.4"/>
+<text x="175" y="223">RoutePlanner</text><text x="175" y="240" font-size="9.5" font-weight="400" fill="#4B5563">mod seçimi, sonuç modeli</text>
+<rect x="266" y="202" width="160" height="52" rx="9" fill="#ECFDF5" stroke="#10B981" stroke-width="1.4"/>
+<text x="346" y="223">NetworkEditor</text><text x="346" y="240" font-size="9.5" font-weight="400" fill="#4B5563">kapat/aç · undo/redo (2 stack)</text>
+<rect x="442" y="202" width="150" height="52" rx="9" fill="#ECFDF5" stroke="#10B981" stroke-width="1.4"/>
+<text x="517" y="223">CongestionManager</text><text x="517" y="240" font-size="9.5" font-weight="400" fill="#4B5563">saat profili · elle ayar</text>
+<rect x="608" y="202" width="152" height="52" rx="9" fill="#ECFDF5" stroke="#10B981" stroke-width="1.4"/>
+<text x="684" y="223">BatchProcessor</text><text x="684" y="240" font-size="9.5" font-weight="400" fill="#4B5563">FIFO görev kuyruğu (Queue)</text>
+</g>
+<line x1="430" y1="254" x2="430" y2="302" stroke="#94A3B8" stroke-width="1.6" marker-end="url(#ok)"/>
+
+<!-- ALGO -->
+<text x="100" y="298" font-size="10.5" font-weight="700" fill="#D97706" letter-spacing="1">ALGORİTMA KATMANI</text>
+<g font-size="11.5" font-weight="600" fill="#7C2D12" text-anchor="middle">
+<rect x="100" y="308" width="128" height="52" rx="9" fill="#FFF7ED" stroke="#F59E0B" stroke-width="1.4"/>
+<text x="164" y="329">Dijkstra</text><text x="164" y="346" font-size="9.5" font-weight="400" fill="#4B5563">süre · MinHeap ile</text>
+<rect x="244" y="308" width="128" height="52" rx="9" fill="#FFF7ED" stroke="#F59E0B" stroke-width="1.4"/>
+<text x="308" y="329">BFS</text><text x="308" y="346" font-size="9.5" font-weight="400" fill="#4B5563">hat grafı · en az aktarma</text>
+<rect x="388" y="308" width="128" height="52" rx="9" fill="#FFF7ED" stroke="#F59E0B" stroke-width="1.4"/>
+<text x="452" y="329">Çok Kriterli</text><text x="452" y="346" font-size="9.5" font-weight="400" fill="#4B5563">ağırlıklı maliyet</text>
+<rect x="532" y="308" width="112" height="52" rx="9" fill="#FFF7ED" stroke="#F59E0B" stroke-width="1.4"/>
+<text x="588" y="329">Alternatifler</text><text x="588" y="346" font-size="9.5" font-weight="400" fill="#4B5563">ceza yöntemi ×3</text>
+<rect x="660" y="308" width="100" height="52" rx="9" fill="#FFF7ED" stroke="#F59E0B" stroke-width="1.4"/>
+<text x="710" y="329">Sırala / Ara</text><text x="710" y="346" font-size="9.5" font-weight="400" fill="#4B5563">3 sıralama + binary</text>
+</g>
+<line x1="430" y1="360" x2="430" y2="408" stroke="#94A3B8" stroke-width="1.6" marker-end="url(#ok)"/>
+
+<!-- MODEL -->
+<text x="100" y="404" font-size="10.5" font-weight="700" fill="#2563EB" letter-spacing="1">MODEL KATMANI</text>
+<g font-size="11.5" font-weight="600" fill="#1E3A8A" text-anchor="middle">
+<rect x="100" y="414" width="164" height="52" rx="9" fill="#EFF6FF" stroke="#3B82F6" stroke-width="1.4"/>
+<text x="182" y="435">Network</text><text x="182" y="452" font-size="9.5" font-weight="400" fill="#4B5563">adjacency list · kenar bayrakları</text>
+<rect x="280" y="414" width="164" height="52" rx="9" fill="#EFF6FF" stroke="#3B82F6" stroke-width="1.4"/>
+<text x="362" y="435">StateGraph</text><text x="362" y="452" font-size="9.5" font-weight="400" fill="#4B5563">(durak, hat) düğümleri</text>
+<rect x="460" y="414" width="140" height="52" rx="9" fill="#EFF6FF" stroke="#3B82F6" stroke-width="1.4"/>
+<text x="530" y="435">Timetable</text><text x="530" y="452" font-size="9.5" font-weight="400" fill="#4B5563">sefer dizileri (sıralı)</text>
+<rect x="616" y="414" width="144" height="52" rx="9" fill="#EFF6FF" stroke="#3B82F6" stroke-width="1.4"/>
+<text x="688" y="435">StopIndex</text><text x="688" y="452" font-size="9.5" font-weight="400" fill="#4B5563">AVL (isim) + dizi (id)</text>
+</g>
+<line x1="430" y1="466" x2="430" y2="514" stroke="#94A3B8" stroke-width="1.6" marker-end="url(#ok)"/>
+
+<!-- DS -->
+<text x="100" y="510" font-size="10.5" font-weight="700" fill="#DB2777" letter-spacing="1">VERİ YAPILARI KÜTÜPHANESİ — TAMAMI ELLE YAZILMIŞ, ŞABLON (TEMPLATE)</text>
+<g font-size="11.5" font-weight="600" fill="#831843" text-anchor="middle">
+<rect x="100" y="520" width="86" height="42" rx="9" fill="#FDF2F8" stroke="#EC4899" stroke-width="1.4"/><text x="143" y="545">AVL Tree</text>
+<rect x="196" y="520" width="86" height="42" rx="9" fill="#FDF2F8" stroke="#EC4899" stroke-width="1.4"/><text x="239" y="545">MinHeap</text>
+<rect x="292" y="520" width="96" height="42" rx="9" fill="#FDF2F8" stroke="#EC4899" stroke-width="1.4"/><text x="340" y="545">Queue</text>
+<rect x="398" y="520" width="76" height="42" rx="9" fill="#FDF2F8" stroke="#EC4899" stroke-width="1.4"/><text x="436" y="545">Stack</text>
+<rect x="484" y="520" width="96" height="42" rx="9" fill="#FDF2F8" stroke="#EC4899" stroke-width="1.4"/><text x="532" y="545">DynArray</text>
+<rect x="590" y="520" width="90" height="42" rx="9" fill="#FDF2F8" stroke="#EC4899" stroke-width="1.4"/><text x="635" y="545">HashMap</text>
+<rect x="690" y="520" width="70" height="42" rx="9" fill="#FDF2F8" stroke="#EC4899" stroke-width="1.4" stroke-dasharray="4,3"/><text x="725" y="545">Trie*</text>
+</g>
+<text x="100" y="586" font-size="10" fill="#64748B">Queue = halka tampon (ring buffer) · * Trie: otomatik tamamlama için planlı genişleme (v1.1) · hazır container kullanılmaz (std::string hariç)</text>
+
+<!-- IO + DATA -->
+<rect x="790" y="202" width="146" height="264" rx="10" fill="#F5F3FF" stroke="#8B5CF6" stroke-width="1.5"/>
+<text x="863" y="228" font-size="12.5" font-weight="700" fill="#4C1D95" text-anchor="middle">I/O KATMANI</text>
+<g font-size="10" fill="#4B5563" text-anchor="middle">
+<text x="863" y="252">CSV okuyucu (duraklar)</text>
+<text x="863" y="270">JSON okuyucu/yazıcı</text>
+<text x="863" y="288">(hatlar, config, sonuç)</text>
+<text x="863" y="312">Şema doğrulama</text>
+<text x="863" y="330">Referans bütünlüğü</text>
+<text x="863" y="354">Hata mesajları (TR)</text>
+<text x="863" y="378">Dışa aktarım:</text>
+<text x="863" y="396">rota.json / rota.csv</text>
+</g>
+<line x1="760" y1="228" x2="790" y2="228" stroke="#94A3B8" stroke-width="1.6" marker-end="url(#ok)"/>
+<line x1="863" y1="466" x2="863" y2="496" stroke="#94A3B8" stroke-width="1.6" marker-end="url(#ok)"/>
+<path d="M800,514 a63,12 0 0,1 126,0 v52 a63,12 0 0,1 -126,0 Z" fill="#F9FAFB" stroke="#6B7280" stroke-width="1.4"/>
+<ellipse cx="863" cy="514" rx="63" ry="12" fill="#F3F4F6" stroke="#6B7280" stroke-width="1.4"/>
+<text x="863" y="540" font-size="10.5" font-weight="700" fill="#374151" text-anchor="middle">data/</text>
+<text x="863" y="556" font-size="9" fill="#6B7280" text-anchor="middle">stops.csv · lines.json</text>
+<text x="863" y="570" font-size="9" fill="#6B7280" text-anchor="middle">config.json · requests.json</text>
+
+<text x="30" y="620" font-size="10.5" fill="#64748B">tests/ (doctest): DS birim testleri · altın dosya rota testleri · rastgele graf fuzz · performans kıyaslamaları — her katmana bağımsız erişir.</text>
+</svg>

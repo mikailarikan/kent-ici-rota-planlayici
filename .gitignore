@@ -1,0 +1,39 @@
+# Derleme çıktıları
+build/
+build-*/
+cmake-build-*/
+*.o
+*.obj
+*.exe
+
+# ImGui çalışma zamanı düzen kaydı
+imgui.ini
+
+# Yeniden üretilebilir sorgu çıktıları
+results.json
+sonuc.json
+r.json
+
+# İşletim sistemi
+.DS_Store
+Thumbs.db
+
+tile-cache/
+
+# Faz 2: kaynak/lisans incelemesi tamamlanana kadar yerel veri çıktıları
+data/istanbul/*-local.json
+# Yerel kaynak ve lisansı tam teyit edilmeyen türevler
+data/geodata/metro_station_records.json
+data/istanbul/stations.json
+data/istanbul/lines.json
+data/istanbul/line_stations.json
+data/istanbul/line_patterns.json
+data/istanbul/transfers.json
+data/istanbul/route_shapes.geojson
+data/istanbul/review_required.json
+data/istanbul/evidence/
+data/raw/
+!data/raw/
+data/raw/*
+!data/raw/osm/
+!data/raw/osm/**

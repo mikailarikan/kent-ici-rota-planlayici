@@ -1,0 +1,12 @@
+{
+  "schema": "rotaist.source_manifest.v1",
+  "retrieved_date": "2026-12-01",
+  "routing_ready": false,
+  "sources": [
+    {"id":"metro-api-local-snapshot", "publisher":"İBB / Metro İstanbul", "url":"https://api.ibb.gov.tr/MetroIstanbul/api/MetroMobile/V2/GetStations", "local_path":"data/geodata/metro_station_records.json", "sha256":"c0353075a23ff9d744f98e80de4e34885b746919b9911d917f85b52aa1a09c13", "content":"248 normalized line-station records; not 248 physical stations", "license_status":"endpoint-to-official-resource-link-not-independently-verified", "redistribution":"withheld", "license_url":"https://data.ibb.gov.tr/license", "metadata_evidence_url":"https://data.ibb.gov.tr/organization/metro-istanbul-a-s", "secondary_endpoint_mapping_url":"https://apify.com/zinin/ispark-metro-destination-access-scorer"},
+    {"id":"metro-operator-lines", "publisher":"Metro İstanbul", "url":"https://www.metro.istanbul/Hatlarimiz/TumHatlarimiz", "content":"Operator pages M1A M1B M2 M4 M7 inspected for display lists, M1B M4 M2 interchange statements", "license_status":"web-page-reuse-not-independently-verified", "redistribution":"transcribed-lists-withheld", "data_status":"agent_reviewed_not_human_verified"},
+    {"id":"marmaray", "publisher":"Marmaray / TCDD Taşımacılık", "url":"https://marmaray.gov.tr/sefer-bilgileri/gunluk-tren-saatleri/", "content":"Search-indexed historical sequence evidence; no complete local feed, current status not independently verified", "license_status":"not_verified", "redistribution":"none"},
+    {"id":"gtfs", "publisher":"İBB", "url":"https://data.ibb.gov.tr/dataset/public-transport-gtfs-data", "access_status":"fetch HTTP 500; sandbox download timed out", "metadata":"İBB open data license; dataset says it will not be updated", "license_status":"catalog-listed; resource not downloaded", "redistribution":"none"},
+    {"id":"vector-and-transfers", "publisher":"İBB", "url":"https://data.ibb.gov.tr/organization/metro-istanbul-a-s", "access_status":"catalog indexed, resources unavailable in sandbox", "content":"station / line GIS and rail transfer workbook", "license_status":"catalog-listed; resources not downloaded", "redistribution":"none"}
+  ]
+}

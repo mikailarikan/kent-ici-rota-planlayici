@@ -1,0 +1,5 @@
+{
+  "tile_url": "https://tile.openstreetmap.org/{z}/{x}/{y}.png",
+  "user_agent": "RotaIST/1.0 (SFML desktop route planner)",
+  "cache_dir": "tile-cache"
+}

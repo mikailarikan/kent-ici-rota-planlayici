@@ -1,0 +1,57 @@
+{
+  "schema": "rotaist.transit.sources.v1",
+  "retrieved_date": "2026-12-01",
+  "sources": [
+    {
+      "osm_type": "relation",
+      "osm_id": 4289712,
+      "version": 32,
+      "timestamp": "2026-09-05T12:05:12Z",
+      "api_url": "https://api.openstreetmap.org/api/0.6/relation/4289712/full.json",
+      "path": "data/raw/osm/relation-4289712.json",
+      "sha256": "25d4f00197ada5ee7afd0277b07e28083f474a4e196f03d1041942ccbb81f152",
+      "license": "ODbL-1.0",
+      "attribution": "© OpenStreetMap contributors"
+    },
+    {
+      "osm_type": "relation",
+      "osm_id": 9987139,
+      "version": 49,
+      "timestamp": "2026-06-07T21:27:09Z",
+      "api_url": "https://api.openstreetmap.org/api/0.6/relation/9987139/full.json",
+      "path": "data/raw/osm/relation-9987139.json",
+      "sha256": "e8b42380da79bbc13b404a55108e7929ddd6a72a4aec4682946373cd26c47b4b",
+      "license": "ODbL-1.0",
+      "attribution": "© OpenStreetMap contributors"
+    },
+    {
+      "osm_type": "relation",
+      "osm_id": 2396287,
+      "version": 67,
+      "timestamp": "2026-11-28T09:16:43Z",
+      "api_url": "https://api.openstreetmap.org/api/0.6/relation/2396287/full.json",
+      "path": "data/raw/osm/relation-2396287.json",
+      "sha256": "271776835ca734195994e383b751f34c181f60ffb7e4427ef4be6b062ecd8098",
+      "license": "ODbL-1.0",
+      "attribution": "© OpenStreetMap contributors"
+    },
+    {
+      "osm_type": "node",
+      "osm_id": 7726686093,
+      "version": 7,
+      "timestamp": "2026-07-30T16:10:22Z",
+      "api_url": "https://api.openstreetmap.org/api/0.6/node/7726686093.json",
+      "path": "data/raw/osm/node-7726686093.json",
+      "sha256": "a78e69560b26e2643623a39c96c418f8372a74bc3c7608a43ad7eae698c17a08",
+      "license": "ODbL-1.0",
+      "attribution": "© OpenStreetMap contributors"
+    }
+  ],
+  "operator_evidence": [
+    "https://www.metro.istanbul/Hatlarimiz/HatDetay?hat=M1B",
+    "https://www.metro.istanbul/Hatlarimiz/HatDetay?hat=M4",
+    "https://www.metro.istanbul/Hatlarimiz/HatDetay?hat=M7",
+    "https://www.tcddtasimacilik.gov.tr/marmaray/tr/neredennereye"
+  ],
+  "notice": "OSM is a crowdsourced snapshot; operator webpages establish service sequence and interchange, not geometric correctness or live service."
+}

@@ -1,0 +1,47 @@
+id,name,district,x,y,aliases
+1,Hacıosman,Sarıyer,580,60,
+2,Darüşşafaka,Sarıyer,580,108,
+3,İTÜ Ayazağa,Sarıyer,580,156,İTÜ;Ayazağa
+4,Levent,Beşiktaş,580,210,
+5,Gayrettepe,Beşiktaş,580,264,
+6,Mecidiyeköy,Şişli,580,318,
+7,Osmanbey,Şişli,580,372,
+8,Taksim,Beyoğlu,580,426,
+9,Haliç,Beyoğlu,556,486,
+10,Vezneciler,Fatih,508,536,
+11,Yenikapı,Fatih,452,588,
+12,Aksaray,Fatih,410,552,
+13,Emniyet-Fatih,Fatih,356,516,Emniyet
+14,Topkapı,Zeytinburnu,298,478,
+15,Merter,Güngören,238,508,
+16,Zeytinburnu,Zeytinburnu,188,544,
+17,Bakırköy,Bakırköy,128,584,
+18,Atatürk Havalimanı,Bakırköy,58,620,Havalimanı
+19,Bağcılar,Bağcılar,108,438,
+20,Laleli-İstanbul Üniversitesi,Fatih,452,540,Laleli;İstanbul Üniversitesi
+21,Beyazıt-Kapalıçarşı,Fatih,500,558,Beyazıt;Kapalıçarşı
+22,Sultanahmet,Fatih,552,574,
+23,Gülhane,Fatih,606,554,
+24,Sirkeci,Fatih,648,528,
+25,Eminönü,Fatih,660,492,
+26,Karaköy,Beyoğlu,688,456,
+27,Kabataş,Beyoğlu,716,424,
+28,Üsküdar,Üsküdar,836,468,
+29,Ayrılık Çeşmesi,Kadıköy,866,540,Ayrılıkçeşmesi
+30,Söğütlüçeşme,Kadıköy,918,588,
+31,Bostancı,Kadıköy,1008,618,
+32,Gebze,Gebze,1130,610,
+33,Kadıköy,Kadıköy,818,598,
+34,Ünalan,Üsküdar,928,548,
+35,Kozyatağı,Kadıköy,992,552,
+36,Kartal,Kartal,1078,584,
+37,Sabiha Gökçen Havalimanı,Pendik,1148,524,Sabiha Gökçen;Havalimanı
+38,Avcılar,Avcılar,40,502,
+39,Küçükçekmece,Küçükçekmece,80,494,
+40,Sefaköy,Küçükçekmece,120,486,
+41,Yenibosna,Bahçelievler,160,478,
+42,Şirinevler,Bahçelievler,196,470,
+43,Cevizlibağ,Zeytinburnu,252,498,
+44,Edirnekapı,Eyüpsultan,330,420,
+45,Okmeydanı,Şişli,420,362,
+46,Altunizade,Üsküdar,852,384,

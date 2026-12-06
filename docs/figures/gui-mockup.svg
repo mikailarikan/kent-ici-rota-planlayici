@@ -1,0 +1,148 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 800" font-family="Segoe UI, Arial, sans-serif">
+<rect width="1280" height="800" fill="#0F141B"/>
+<!-- Başlık çubuğu -->
+<rect width="1280" height="36" fill="#10161E"/>
+<circle cx="20" cy="18" r="5.5" fill="#EF4444"/><circle cx="40" cy="18" r="5.5" fill="#F59E0B"/><circle cx="60" cy="18" r="5.5" fill="#22C55E"/>
+<text x="640" y="23" font-size="12.5" fill="#D1D5DB" text-anchor="middle" font-weight="600">RotaİST — Kent İçi Rota ve Hat Planlayıcı</text>
+<text x="1216" y="23" font-size="12" fill="#6B7280">—  ▢  ✕</text>
+
+<defs><clipPath id="mapclip"><rect x="0" y="36" width="830" height="704"/></clipPath></defs>
+<!-- HARİTA ALANI -->
+<rect x="0" y="36" width="830" height="704" fill="#F6F8FA"/>
+<g clip-path="url(#mapclip)">
+<path d="M0,622 C200,606 420,632 620,618 C720,612 780,624 830,616 L830,740 L0,740 Z" fill="#D6E6F2"/>
+<path d="M511,30 C500,150 527,280 508,400 C498,480 512,540 506,630" stroke="#D6E6F2" stroke-width="42" fill="none" stroke-linecap="round"/>
+<path d="M505,470 C462,468 420,458 368,478" stroke="#D6E6F2" stroke-width="15" fill="none" stroke-linecap="round"/>
+<!-- hatlar -->
+<polyline points="26,487 53,480 79,473 106,466 129,460 124,522 166,483 197,466 218,417 277,368 383,330 383,284 562,386 606,560" fill="none" stroke="#E67E22" stroke-width="6" stroke-linecap="round" stroke-linejoin="round" opacity="0.9"/>
+<polyline points="298,560 271,529 235,499 197,466 157,492 124,522 84,556 38,587" fill="none" stroke="#E4002B" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="383,111 383,152 383,193 383,238 383,284 383,330 383,376 383,422 367,473 335,516 298,560" fill="none" stroke="#00A94F" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="71,432 124,522 197,466 271,529 298,519 330,534 364,548 400,531 428,509 436,478 454,448 473,420" fill="none" stroke="#0057A8" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="84,556 298,560 428,509 552,458 572,519 606,560 665,585 746,578" fill="none" stroke="#00B5AD" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="540,568 572,519 612,526 655,529 665,585 711,556 758,505" fill="none" stroke="#E84393" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round"/>
+<line x1="383" y1="422" x2="473" y2="420" stroke="#8E44AD" stroke-width="3.6" stroke-linecap="round"/>
+<line x1="436" y1="478" x2="540" y2="568" stroke="#14508C" stroke-width="2.6" stroke-dasharray="6,5"/>
+<line x1="436" y1="478" x2="552" y2="458" stroke="#4A90D9" stroke-width="2.6" stroke-dasharray="6,5"/>
+<!-- kapalı segment -->
+<line x1="129" y1="460" x2="124" y2="522" stroke="#DC2626" stroke-width="6" stroke-dasharray="6,5" stroke-linecap="round"/>
+<circle cx="126" cy="491" r="9" fill="#DC2626"/><text x="126" y="495" font-size="10" fill="#fff" text-anchor="middle" font-weight="700">✕</text>
+<!-- vurgulu rota -->
+<polyline points="383,238 383,284 383,330 383,376 383,422 367,473 335,516 298,560 428,509 552,458 572,519 540,568" fill="none" stroke="#F59E0B" stroke-width="11" stroke-linecap="round" stroke-linejoin="round" opacity="0.45"/>
+<polyline points="383,238 383,284 383,330 383,376 383,422 367,473 335,516 298,560 428,509 552,458 572,519 540,568" fill="none" stroke="#F59E0B" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="12,7"/>
+<!-- duraklar -->
+<g fill="#FFFFFF" stroke="#4B5563" stroke-width="1.3">
+<circle cx="383" cy="111" r="3"/><circle cx="383" cy="152" r="3"/><circle cx="383" cy="193" r="3"/><circle cx="383" cy="376" r="3"/><circle cx="367" cy="473" r="3"/><circle cx="335" cy="516" r="3"/><circle cx="271" cy="529" r="3"/><circle cx="235" cy="499" r="3"/><circle cx="157" cy="492" r="3"/><circle cx="38" cy="587" r="3"/><circle cx="71" cy="432" r="3"/><circle cx="298" cy="519" r="3"/><circle cx="330" cy="534" r="3"/><circle cx="364" cy="548" r="3"/><circle cx="400" cy="531" r="3"/><circle cx="454" cy="448" r="3"/><circle cx="665" cy="585" r="3"/><circle cx="746" cy="578" r="3"/><circle cx="612" cy="526" r="3"/><circle cx="655" cy="529" r="3"/><circle cx="711" cy="556" r="3"/><circle cx="758" cy="505" r="3"/><circle cx="26" cy="487" r="3"/><circle cx="53" cy="480" r="3"/><circle cx="79" cy="473" r="3"/><circle cx="106" cy="466" r="3"/><circle cx="166" cy="483" r="3"/><circle cx="218" cy="417" r="3"/><circle cx="277" cy="368" r="3"/><circle cx="562" cy="386" r="3"/>
+</g>
+<g fill="#FFFFFF" stroke="#111827" stroke-width="1.8">
+<circle cx="383" cy="284" r="4.5"/><circle cx="383" cy="330" r="4.5"/><circle cx="383" cy="422" r="4.5"/><circle cx="298" cy="560" r="4.5"/><circle cx="428" cy="509" r="4.5"/><circle cx="436" cy="478" r="4.5"/><circle cx="473" cy="420" r="4.5"/><circle cx="552" cy="458" r="4.5"/><circle cx="572" cy="519" r="4.5"/><circle cx="606" cy="560" r="4.5"/><circle cx="197" cy="466" r="4.5"/><circle cx="124" cy="522" r="4.5"/><circle cx="84" cy="556" r="4.5"/><circle cx="129" cy="460" r="4.5"/>
+</g>
+<!-- başlangıç / varış -->
+<circle cx="383" cy="238" r="8" fill="#22C55E" stroke="#fff" stroke-width="2.5"/>
+<circle cx="540" cy="568" r="8" fill="#EF4444" stroke="#fff" stroke-width="2.5"/>
+<rect x="398" y="222" width="128" height="22" rx="11" fill="#111827"/><text x="462" y="237" font-size="10.5" fill="#fff" text-anchor="middle">Başlangıç · Levent</text>
+<rect x="415" y="584" width="122" height="22" rx="11" fill="#111827"/><text x="476" y="599" font-size="10.5" fill="#fff" text-anchor="middle">Varış · Kadıköy</text>
+<!-- harita etiketleri -->
+<g font-size="9.5" fill="#374151">
+<text x="375" y="115" text-anchor="end">Hacıosman</text>
+<text x="375" y="288" text-anchor="end">Gayrettepe</text>
+<text x="375" y="334" text-anchor="end">Mecidiyeköy</text>
+<text x="375" y="426" text-anchor="end">Taksim</text>
+<text x="298" y="578" text-anchor="middle">Yenikapı</text>
+<text x="436" y="506">Sirkeci</text>
+<text x="428" y="472" text-anchor="end">Eminönü</text>
+<text x="466" y="412" text-anchor="end">Kabataş</text>
+<text x="560" y="452">Üsküdar</text>
+<text x="580" y="516">Ayrılık Çeşmesi</text>
+<text x="612" y="576">Söğütlüçeşme</text>
+<text x="570" y="380">Altunizade</text>
+<text x="197" y="456" text-anchor="middle">Topkapı</text>
+<text x="116" y="540" text-anchor="end">Zeytinburnu</text>
+<text x="26" y="478">Avcılar</text>
+<text x="122" y="450" text-anchor="end">Şirinevler</text>
+</g>
+<!-- harita üstü kontroller -->
+<rect x="12" y="48" width="180" height="26" rx="13" fill="#111827" opacity="0.85"/>
+<text x="102" y="65" font-size="10.5" fill="#F9FAFB" text-anchor="middle">Demo Ağı · 46 durak · 9 hat</text>
+<g font-size="14" fill="#374151" text-anchor="middle">
+<rect x="742" y="48" width="26" height="26" rx="6" fill="#FFFFFF" stroke="#D1D5DB"/><text x="755" y="66">+</text>
+<rect x="772" y="48" width="26" height="26" rx="6" fill="#FFFFFF" stroke="#D1D5DB"/><text x="785" y="66">−</text>
+<rect x="802" y="48" width="26" height="26" rx="6" fill="#FFFFFF" stroke="#D1D5DB"/><text x="815" y="66" font-size="11">⌂</text>
+</g>
+<g font-size="9.5" fill="#374151">
+<rect x="12" y="688" width="252" height="30" rx="8" fill="#FFFFFF" stroke="#E5E7EB"/>
+<circle cx="28" cy="703" r="4" fill="#00A94F"/><text x="36" y="706">M2</text>
+<circle cx="70" cy="703" r="4" fill="#00B5AD"/><text x="78" y="706">B1</text>
+<circle cx="112" cy="703" r="4" fill="#E84393"/><text x="120" y="706">M4</text>
+<circle cx="154" cy="703" r="4" fill="#E67E22"/><text x="162" y="706">34</text>
+<line x1="192" y1="703" x2="208" y2="703" stroke="#F59E0B" stroke-width="3.5" stroke-dasharray="6,4"/><text x="214" y="706">rota</text>
+</g>
+
+</g>
+<!-- SAĞ PANEL -->
+<rect x="830" y="36" width="450" height="704" fill="#141B24"/>
+<text x="850" y="72" font-size="16" font-weight="700" fill="#F9FAFB">Rota Planla</text>
+<text x="1244" y="72" font-size="13" fill="#6B7280">⚙</text>
+<text x="850" y="100" font-size="10" fill="#8B98A9">NEREDEN</text>
+<rect x="850" y="106" width="410" height="36" rx="8" fill="#0D1319" stroke="#2A3646"/>
+<text x="864" y="129" font-size="13" fill="#E5E7EB">Levent</text><text x="1240" y="129" font-size="11" fill="#6B7280">▾</text>
+<text x="850" y="164" font-size="10" fill="#8B98A9">NEREYE</text>
+<rect x="850" y="170" width="410" height="36" rx="8" fill="#0D1319" stroke="#2A3646"/>
+<text x="864" y="193" font-size="13" fill="#E5E7EB">Kadıköy</text><text x="1240" y="193" font-size="11" fill="#6B7280">▾</text>
+<!-- mod çipleri -->
+<g font-size="11.5" text-anchor="middle">
+<rect x="850" y="226" width="97" height="30" rx="15" fill="#F59E0B"/><text x="898" y="245" fill="#111827" font-weight="700">Hızlı</text>
+<rect x="955" y="226" width="97" height="30" rx="15" fill="#0D1319" stroke="#2A3646"/><text x="1003" y="245" fill="#9CA3AF">Az Aktarma</text>
+<rect x="1060" y="226" width="97" height="30" rx="15" fill="#0D1319" stroke="#2A3646"/><text x="1108" y="245" fill="#9CA3AF">Dengeli</text>
+<rect x="1165" y="226" width="97" height="30" rx="15" fill="#0D1319" stroke="#2A3646"/><text x="1213" y="245" fill="#9CA3AF">Konfor</text>
+</g>
+<!-- kaydırıcılar -->
+<g font-size="10.5" fill="#8B98A9">
+<text x="850" y="286">Süre ağırlığı</text><text x="1260" y="286" text-anchor="end" fill="#E5E7EB">1.0</text>
+<rect x="850" y="294" width="410" height="4" rx="2" fill="#2A3646"/><rect x="850" y="294" width="165" height="4" rx="2" fill="#F59E0B"/><circle cx="1015" cy="296" r="7" fill="#F59E0B"/>
+<text x="850" y="330">Aktarma cezası (dk)</text><text x="1260" y="330" text-anchor="end" fill="#E5E7EB">8</text>
+<rect x="850" y="338" width="410" height="4" rx="2" fill="#2A3646"/><rect x="850" y="338" width="200" height="4" rx="2" fill="#F59E0B"/><circle cx="1050" cy="340" r="7" fill="#F59E0B"/>
+<text x="850" y="374">Yoğunluk ağırlığı</text><text x="1260" y="374" text-anchor="end" fill="#E5E7EB">6</text>
+<rect x="850" y="382" width="410" height="4" rx="2" fill="#2A3646"/><rect x="850" y="382" width="140" height="4" rx="2" fill="#F59E0B"/><circle cx="990" cy="384" r="7" fill="#F59E0B"/>
+</g>
+<rect x="850" y="412" width="410" height="42" rx="10" fill="#F59E0B"/>
+<text x="1055" y="439" font-size="15" font-weight="700" fill="#111827" text-anchor="middle">Rota Bul</text>
+<!-- sonuç kartı -->
+<rect x="850" y="470" width="410" height="84" rx="10" fill="#0D1319" stroke="#2A3646"/>
+<text x="866" y="512" font-size="26" font-weight="700" fill="#F59E0B">40 dk</text>
+<text x="1244" y="508" font-size="13" fill="#E5E7EB" text-anchor="end" font-weight="600">2 aktarma</text>
+<text x="866" y="536" font-size="10.5" fill="#8B98A9">12 durak · 08:00 hareket · yoğunluk profili açık</text>
+<!-- alternatif sekmeleri -->
+<g font-size="11" text-anchor="middle">
+<rect x="850" y="566" width="66" height="24" rx="6" fill="#1F2937"/><text x="883" y="582" fill="#F59E0B" font-weight="700">Rota 1</text>
+<rect x="924" y="566" width="66" height="24" rx="6" fill="#0D1319" stroke="#2A3646"/><text x="957" y="582" fill="#9CA3AF">Rota 2</text>
+<rect x="998" y="566" width="66" height="24" rx="6" fill="#0D1319" stroke="#2A3646"/><text x="1031" y="582" fill="#9CA3AF">Rota 3</text>
+</g>
+<!-- güzergah -->
+<g font-size="11" fill="#D1D5DB">
+<rect x="850" y="606" width="34" height="20" rx="5" fill="#00A94F"/><text x="867" y="620" font-size="10" font-weight="700" fill="#fff" text-anchor="middle">M2</text>
+<text x="894" y="620">Levent → Yenikapı</text><text x="1244" y="620" text-anchor="end" fill="#9CA3AF">16 dk</text>
+<text x="862" y="646" fill="#6B7280">⇄</text><text x="894" y="646" fill="#8B98A9" font-style="italic">Aktarma · 5 dk yürüme</text>
+<rect x="850" y="658" width="34" height="20" rx="5" fill="#00B5AD"/><text x="867" y="672" font-size="10" font-weight="700" fill="#fff" text-anchor="middle">B1</text>
+<text x="894" y="672">Yenikapı → Ayrılık Çeşmesi</text><text x="1244" y="672" text-anchor="end" fill="#9CA3AF">11 dk</text>
+<text x="862" y="698" fill="#6B7280">⇄</text><text x="894" y="698" fill="#8B98A9" font-style="italic">Aktarma · 5 dk yürüme</text>
+<rect x="850" y="710" width="34" height="20" rx="5" fill="#E84393"/><text x="867" y="724" font-size="10" font-weight="700" fill="#fff" text-anchor="middle">M4</text>
+<text x="894" y="724">Ayrılık Çeşmesi → Kadıköy</text><text x="1244" y="724" text-anchor="end" fill="#9CA3AF">3 dk</text>
+</g>
+
+<!-- ALT BAR -->
+<rect x="0" y="740" width="1280" height="60" fill="#10161E"/>
+<line x1="0" y1="740" x2="1280" y2="740" stroke="#2A3646"/>
+<text x="20" y="768" font-size="11" fill="#8B98A9">Saat</text>
+<rect x="60" y="762" width="200" height="4" rx="2" fill="#2A3646"/><rect x="60" y="762" width="22" height="4" rx="2" fill="#F59E0B"/><circle cx="82" cy="764" r="7" fill="#F59E0B"/>
+<text x="276" y="769" font-size="13" font-weight="700" fill="#F59E0B">08:00</text>
+<rect x="340" y="750" width="296" height="28" rx="14" fill="#3B1D1D" stroke="#B91C1C"/>
+<text x="488" y="768" font-size="10.5" fill="#FCA5A5" text-anchor="middle">✕ 34: Şirinevler–Zeytinburnu KAPALI</text>
+<rect x="652" y="750" width="180" height="28" rx="14" fill="#0D1319" stroke="#2A3646"/>
+<text x="742" y="768" font-size="10.5" fill="#9CA3AF" text-anchor="middle">Yoğunluk: saat profili ✓</text>
+<rect x="850" y="750" width="100" height="28" rx="8" fill="#0D1319" stroke="#2A3646"/>
+<text x="900" y="768" font-size="11" fill="#D1D5DB" text-anchor="middle">↶ Geri Al</text>
+<rect x="958" y="750" width="100" height="28" rx="8" fill="#0D1319" stroke="#2A3646"/>
+<text x="1008" y="768" font-size="11" fill="#D1D5DB" text-anchor="middle">İleri Al ↷</text>
+<text x="1090" y="762" font-size="10.5" fill="#9CA3AF">Toplu sorgu: 3/4 tamam</text>
+<rect x="1090" y="770" width="160" height="4" rx="2" fill="#2A3646"/><rect x="1090" y="770" width="120" height="4" rx="2" fill="#22C55E"/>
+</svg>

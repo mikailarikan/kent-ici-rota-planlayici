@@ -1,0 +1,5 @@
+{
+  "schema": "rotaist.station_mapping.v1",
+  "note": "Boş mapping: tek bir kaynak kaydı bile otomatik birleştirilmez. İnsan onaylı eşleme alanları için docs/FAZ2_KISMI_RAPOR.md dosyasına bakın.",
+  "groups": []
+}

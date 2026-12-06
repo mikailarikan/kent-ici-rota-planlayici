@@ -1,0 +1,38 @@
+{
+  "transfer_walk_min": 5,
+  "presets": {
+    "fast": {
+      "time": 1.0,
+      "transfer": 0.0,
+      "congestion": 0.0
+    },
+    "balanced": {
+      "time": 1.0,
+      "transfer": 8.0,
+      "congestion": 6.0
+    },
+    "comfort": {
+      "time": 1.0,
+      "transfer": 10.0,
+      "congestion": 15.0
+    }
+  },
+  "alternatives": {
+    "count": 3,
+    "edge_penalty_factor": 1.6
+  },
+  "congestion_profiles": {
+    "metrobüs": {
+      "00-06": 0,
+      "06-07": 1,
+      "07-09": 2,
+      "09-17": 1,
+      "17-20": 2,
+      "20-24": 0
+    },
+    "default": {
+      "00-24": 0
+    }
+  },
+  "notes": "Sureler dk; yogunluk carpani = 1 + sensitivity * c; aktarma yurume suresi duraga ozel override edilebilir."
+}

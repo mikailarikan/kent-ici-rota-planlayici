@@ -1,0 +1,1627 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>RotaİST — Tasarım Planı v1.0</title>
+<style>
+:root{--ink:#0F172A;--mut:#64748B;--acc:#F59E0B;--acc2:#00A94F;--bg:#F1F5F9;--card:#FFFFFF;--line:#E2E8F0;--code:#0D1319}
+*{box-sizing:border-box}html{scroll-behavior:smooth}
+body{margin:0;font-family:'Segoe UI',system-ui,-apple-system,Arial,sans-serif;background:var(--bg);color:var(--ink);line-height:1.65}
+.hero{background:linear-gradient(135deg,#0F172A 0%,#1E293B 60%,#134E4A 100%);color:#F8FAFC;padding:44px 32px 36px}
+.hero-in{max-width:1240px;margin:0 auto}
+.hero h1{margin:0;font-size:34px;letter-spacing:.3px}
+.hero h1 span{color:var(--acc)}
+.hero p.sub{margin:8px 0 18px;color:#CBD5E1;font-size:15.5px}
+.badges{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:18px}
+.badge{background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.18);border-radius:999px;padding:4px 14px;font-size:12.5px;color:#E2E8F0}
+.badge.hot{background:var(--acc);color:#111827;border-color:var(--acc);font-weight:700}
+.stats{display:flex;flex-wrap:wrap;gap:26px}
+.stat b{display:block;font-size:22px;color:var(--acc)}
+.stat i{font-style:normal;font-size:11.5px;color:#94A3B8;text-transform:uppercase;letter-spacing:.6px}
+.wrap{max-width:1240px;margin:26px auto 60px;padding:0 24px;display:grid;grid-template-columns:262px minmax(0,1fr);gap:26px;align-items:start}
+nav.toc{position:sticky;top:18px;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px 10px 16px 16px;max-height:calc(100vh - 36px);overflow:auto;font-size:12.8px}
+nav.toc .toc-title{font-weight:800;font-size:11px;letter-spacing:1.2px;color:var(--mut);margin:0 0 8px}
+nav.toc ul{list-style:none;margin:0;padding-left:0}
+nav.toc ul ul{padding-left:12px;border-left:1px solid var(--line);margin-left:4px}
+nav.toc li{margin:2px 0}
+nav.toc a{color:#334155;text-decoration:none;display:block;padding:3px 8px;border-radius:7px}
+nav.toc a:hover{background:#FEF3C7;color:#92400E}
+main{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:34px 42px 46px;min-width:0}
+main h2{font-size:23px;margin:44px 0 14px;padding:10px 0 8px;border-bottom:2px solid var(--line);scroll-margin-top:16px}
+main h2:first-of-type{margin-top:0}
+main h3{font-size:17px;margin:26px 0 8px;color:#1E293B}
+main p{margin:10px 0}
+main a{color:#B45309}
+main strong{color:#0B1220}
+main hr{border:none;border-top:1px dashed var(--line);margin:30px 0}
+main blockquote{margin:16px 0;padding:12px 18px;background:#FFFBEB;border-left:4px solid var(--acc);border-radius:0 10px 10px 0;color:#78350F}
+main blockquote p{margin:4px 0}
+main ul,main ol{padding-left:24px}
+main li{margin:4px 0}
+table{border-collapse:collapse;width:100%;margin:16px 0;font-size:13.4px;display:block;overflow-x:auto}
+th{background:#0F172A;color:#F8FAFC;text-align:left;padding:9px 12px;font-weight:600;white-space:nowrap}
+td{padding:8px 12px;border-bottom:1px solid var(--line);vertical-align:top}
+tbody tr:nth-child(even){background:#F8FAFC}
+tbody tr:hover{background:#FEF3C7}
+code{font-family:Consolas,'Cascadia Code',Menlo,monospace;font-size:12.8px;background:#EEF2F7;border:1px solid var(--line);border-radius:5px;padding:1px 6px;color:#9A3412}
+pre{background:var(--code);border-radius:12px;padding:18px 20px;overflow-x:auto;margin:16px 0;border:1px solid #1E293B}
+pre code{background:none;border:none;color:#D7E3EE;padding:0;font-size:12.6px;line-height:1.55}
+figure{margin:22px 0;padding:14px;border:1px solid var(--line);border-radius:14px;background:#FDFDFD;box-shadow:0 1px 4px rgba(15,23,42,.06)}
+figure svg{width:100%;height:auto;display:block}
+figcaption{margin-top:10px;text-align:center;font-size:12px;color:var(--mut);letter-spacing:.3px}
+.footer{max-width:1240px;margin:0 auto 40px;padding:0 24px;color:var(--mut);font-size:12px}
+@media(max-width:980px){.wrap{grid-template-columns:1fr}nav.toc{position:static;max-height:none}main{padding:24px 20px}}
+@media print{.hero{background:#0F172A!important;-webkit-print-color-adjust:exact}nav.toc{display:none}.wrap{grid-template-columns:1fr}main{border:none}}
+</style>
+</head>
+<body>
+<header class="hero"><div class="hero-in">
+<h1>Rota<span>İST</span> — Tasarım Planı</h1>
+<p class="sub">Kent İçi Rota ve Hat Planlayıcı · Veri Yapıları Final Projesi · Konu 1 (Graf + Kuyruk + Arama)</p>
+<div class="badges">
+<span class="badge hot">v1.0 · onaya hazır</span><span class="badge">C++17 · tek dil</span><span class="badge">2 kişilik ekip</span>
+<span class="badge">CLI + GUI (SFML/ImGui)</span><span class="badge">JSON/CSV I/O</span><span class="badge">1 Aralık 2026</span>
+</div>
+<div class="stats">
+<div class="stat"><b>46</b><i>durak</i></div>
+<div class="stat"><b>9</b><i>hat · 3 ulaşım modu</i></div>
+<div class="stat"><b>66</b><i>durum düğümü</i></div>
+<div class="stat"><b>162</b><i>durum kenarı</i></div>
+<div class="stat"><b>16</b><i>aktarma durağı</i></div>
+<div class="stat"><b>4</b><i>rota modu</i></div>
+<div class="stat"><b>6</b><i>geliştirme fazı</i></div>
+</div>
+</div></header>
+<div class="wrap">
+<nav class="toc"><p class="toc-title">İÇİNDEKİLER</p><div class="toc">
+<ul>
+<li><a href="#0-yonetici-ozeti">0. Yönetici Özeti</a></li>
+<li><a href="#1-gereksinim-esleme-tablosu-pdf-tasarm">1. Gereksinim Eşleme Tablosu (PDF → Tasarım)</a></li>
+<li><a href="#2-mimari">2. Mimari</a></li>
+<li><a href="#3-veri-modeli-ve-graf-temsili">3. Veri Modeli ve Graf Temsili</a><ul>
+<li><a href="#31-varlklar">3.1 Varlıklar</a></li>
+<li><a href="#32-kritik-karar-durum-graf-aktarma-modellemesi">3.2 Kritik karar: Durum Grafı (aktarma modellemesi)</a></li>
+<li><a href="#33-hat-graf-en-az-aktarma-icin-ikincil-graf">3.3 Hat grafı (en az aktarma için ikincil graf)</a></li>
+</ul>
+</li>
+<li><a href="#4-demo-veri-seti-istanbul-esinli-mini-ag">4. Demo Veri Seti: İstanbul-Esinli Mini Ağ</a></li>
+<li><a href="#5-veri-yaplar-kutuphanesi-srcds">5. Veri Yapıları Kütüphanesi (src/ds/)</a><ul>
+<li><a href="#51-avl-agac-avl_treehpp">5.1 AVL Ağacı — avl_tree.hpp</a></li>
+<li><a href="#52-ikili-min-heap-min_heaphpp">5.2 İkili Min-Heap — min_heap.hpp</a></li>
+<li><a href="#53-kuyruk-queuehpp-halka-tampon">5.3 Kuyruk — queue.hpp (halka tampon)</a></li>
+<li><a href="#54-stack-stackhpp">5.4 Stack — stack.hpp</a></li>
+<li><a href="#55-dinamik-dizi-dynamic_arrayhpp">5.5 Dinamik Dizi — dynamic_array.hpp</a></li>
+<li><a href="#56-hash-tablosu-hash_maphpp">5.6 Hash Tablosu — hash_map.hpp</a></li>
+<li><a href="#57-trie-triehpp-v11-planl-genisleme">5.7 Trie — trie.hpp (v1.1, planlı genişleme)</a></li>
+<li><a href="#58-sralamalar-sortinghpp">5.8 Sıralamalar — sorting.hpp</a></li>
+<li><a href="#59-binary-search-binary_searchhpp">5.9 Binary Search — binary_search.hpp</a></li>
+</ul>
+</li>
+<li><a href="#6-algoritmalar-srcalgo">6. Algoritmalar (src/algo/)</a><ul>
+<li><a href="#61-dijkstra-en-hzl-rota-durum-grafnda">6.1 Dijkstra — en hızlı rota (durum grafında)</a></li>
+<li><a href="#62-bfs-en-az-aktarma-hat-grafnda-en-az-durak-durak-grafnda">6.2 BFS — en az aktarma (hat grafında) + en az durak (durak grafında)</a></li>
+<li><a href="#63-cok-kriterli-maliyet">6.3 Çok kriterli maliyet</a></li>
+<li><a href="#64-alternatif-rotalar-top-3">6.4 Alternatif rotalar (top-3)</a></li>
+<li><a href="#65-sefer-saatli-mod-zaman-bagml-binary-search">6.5 Sefer saatli mod (zaman-bağımlı, binary search)</a></li>
+<li><a href="#66-yogunluk-ve-kapatma">6.6 Yoğunluk ve kapatma</a></li>
+</ul>
+</li>
+<li><a href="#7-dinamik-duzenleme-undoredo-command-deseni">7. Dinamik Düzenleme + Undo/Redo (Command deseni)</a></li>
+<li><a href="#8-toplu-sorgu-kuyrugu-queuenun-ikinci-gercek-senaryosu">8. Toplu Sorgu Kuyruğu (Queue'nun ikinci gerçek senaryosu)</a></li>
+<li><a href="#9-dosya-formatlar">9. Dosya Formatları</a></li>
+<li><a href="#10-cli-tasarm">10. CLI Tasarımı</a></li>
+<li><a href="#11-gui-tasarm-sfml-dear-imgui">11. GUI Tasarımı (SFML + Dear ImGui)</a></li>
+<li><a href="#12-hata-yonetimi-ve-kod-standartlar">12. Hata Yönetimi ve Kod Standartları</a></li>
+<li><a href="#13-karmasklk-analizi-tablosu-raporun-cekirdegi">13. Karmaşıklık Analizi Tablosu (raporun çekirdeği)</a></li>
+<li><a href="#14-test-plan">14. Test Planı</a></li>
+<li><a href="#15-yol-haritas-ve-is-bolumu">15. Yol Haritası ve İş Bölümü</a></li>
+<li><a href="#16-demo-senaryolar-sunum-aks-8-dk">16. Demo Senaryoları (sunum akışı, ~8 dk)</a></li>
+<li><a href="#17-ek-puan-plan">17. Ek Puan Planı</a></li>
+<li><a href="#18-riskler-ve-hocaya-sorulacaklar">18. Riskler ve Hocaya Sorulacaklar</a></li>
+<li><a href="#19-onay-sonras-ilk-adm">19. Onay Sonrası İlk Adım</a></li>
+</ul>
+</div>
+</nav>
+<main><h2 id="0-yonetici-ozeti">0. Yönetici Özeti</h2>
+<p><strong>RotaİST</strong>, otobüs/metro/tramvay/vapur duraklarını düğüm, hat segmentlerini kenar kabul eden bir kent içi rota planlayıcıdır. İstanbul'dan esinlenen <strong>46 duraklı, 9 hatlı</strong> bir demo ağ üzerinde çalışır; <strong>en hızlı rota (Dijkstra)</strong>, <strong>en az aktarmalı rota (BFS)</strong> ve <strong>çok kriterli rota</strong> (süre + aktarma + yoğunluk) üretir. Ağ canlı düzenlenebilir: segment kapatma, yoğunluk ayarı, <strong>undo/redo</strong>. Tüm veri yapıları (AVL, min-heap, kuyruk, stack, dinamik dizi, hash tablosu) <strong>elle yazılır</strong>; sıralama ve binary search gerçek senaryolarda kullanılır. Çıktılar JSON/CSV'dir.</p>
+<p>Üç iddialı hedef:</p>
+<ol>
+<li><strong>Doğru modelleme:</strong> Aktarma maliyetini kaybetmeyen <em>(durak, hat)</em> durum grafı — projenin teknik omurgası.</li>
+<li><strong>Gerçek kullanım senaryoları:</strong> Her zorunlu DS/alg, "olsun diye" değil, somut bir özelliğin motoru olarak kullanılır (undo/redo → stack, toplu sorgu → queue, sefer saati → binary search...).</li>
+<li><strong>İkinci arayüz:</strong> CLI kadar özenli, harita üzerinde rota çizen, düzenleme yapılabilen bir GUI (SFML + Dear ImGui) — ek puan hedefi.</li>
+</ol>
+<p><strong>İş bölümü:</strong> Kodun tamamı Arena asistanı tarafından fazlar halinde yazılıp burada çalıştırılarak teslim edilir; ekip rapor, Medium blogu, sunum ve kabul testlerini yürütür. Her fazın sonunda çalışan çıktı + test sonucu gösterilir.</p>
+<hr />
+<h2 id="1-gereksinim-esleme-tablosu-pdf-tasarm">1. Gereksinim Eşleme Tablosu (PDF → Tasarım)</h2>
+<p>PDF'teki her zorunluluğun tasarımdaki karşılığı:</p>
+<table>
+<thead>
+<tr>
+<th>#</th>
+<th>PDF zorunluluğu</th>
+<th>RotaİST'teki karşılığı</th>
+<th>Durum</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>Dengeli arama ağacı (AVL/RB) <strong>veya</strong> Trie</td>
+<td><strong>AVL ağacı</strong>: durak isim indeksi (sıralı listeleme, aralık sorgusu). <strong>Trie</strong>: GUI/CLI otomatik tamamlama (v1.1, ikisi birden)</td>
+<td>✅ plana alındı</td>
+</tr>
+<tr>
+<td>2</td>
+<td>Kısa yol (BFS/Dijkstra) veya yol bulma (A*)</td>
+<td><strong>Dijkstra</strong> (süre, min-heap ile) + <strong>BFS</strong> (hat grafında en az aktarma; durak grafında en az durak) — kategori fazlasıyla karşılanıyor</td>
+<td>✅</td>
+</tr>
+<tr>
+<td>3</td>
+<td>En az iki sıralama + binary search</td>
+<td><strong>Quicksort</strong> (rota/sonuç sıralama), <strong>mergesort</strong> (kararlı durak/hat listeleme), <strong>heapsort</strong> (üçüncü + benchmark); <strong>binary search</strong> (sonraki sefer saati, sıralı dizide arama)</td>
+<td>✅</td>
+</tr>
+<tr>
+<td>4</td>
+<td>Stack &amp; Queue gerçek senaryoları</td>
+<td><strong>Stack ×2</strong>: ağ düzenlemede undo/redo; ayrıca rota geri kurulumu. <strong>Queue</strong>: BFS cephesi + toplu sorgu FIFO görev kuyruğu</td>
+<td>✅</td>
+</tr>
+<tr>
+<td>5</td>
+<td>JSON/CSV I/O + CLI menü</td>
+<td><code>stops.csv</code>, <code>lines.json</code>, <code>config.json</code>, <code>requests.json</code> → <code>results.json</code>, <code>rota.csv</code>; Türkçe CLI menü + betik modu</td>
+<td>✅</td>
+</tr>
+<tr>
+<td>6</td>
+<td>Zaman/uzay analizi tablosu</td>
+<td>Bölüm 13: her ana operasyon için tablo; benchmark ile ölçülen değerler rapora</td>
+<td>✅</td>
+</tr>
+<tr>
+<td>7</td>
+<td>Tek dil C/C++/Java</td>
+<td><strong>C++17</strong>, CMake; üçüncü parti kütüphaneler yalnızca I/O, GUI ve test altyapısı için (DS'ler elle)</td>
+<td>✅</td>
+</tr>
+<tr>
+<td>8</td>
+<td>Konu 1: en kısa süre, en az aktarma, çok kriterli</td>
+<td>Dijkstra / BFS / ağırlıklı maliyet + hazır profil ve elle ayar</td>
+<td>✅</td>
+</tr>
+<tr>
+<td>9</td>
+<td>Ekstra: kapalı yollar, canlı yoğunluk</td>
+<td>NetworkEditor (kapat/aç + undo/redo), CongestionManager (saat profili + elle)</td>
+<td>✅</td>
+</tr>
+<tr>
+<td>10</td>
+<td>Zorluk ölçekleme: önce tek ölçüt, sonra ekle</td>
+<td>Faz 3 önce statik süre; Faz 4'te zaman/aktarma/yoğunluk katmanları</td>
+<td>✅</td>
+</tr>
+<tr>
+<td>11</td>
+<td>Ek puan: GitHub + Medium + GUI + sunum</td>
+<td>Bölüm 17'de dördü için de somut plan ve taslaklar</td>
+<td>✅</td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h2 id="2-mimari">2. Mimari</h2>
+<figure><svg role="img" aria-label="Katmanlı mimari" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 640" font-family="Segoe UI, Arial, sans-serif">
+<defs>
+<marker id="ok" markerUnits="userSpaceOnUse" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto"><path d="M0,0 L9,5 L0,10 Z" fill="#64748B"/></marker>
+</defs>
+<rect width="960" height="640" fill="#FFFFFF"/>
+<text x="30" y="34" font-size="18" font-weight="700" fill="#0F172A">RotaİST — Katmanlı Mimari</text>
+<text x="30" y="52" font-size="11.5" fill="#64748B">Bağımlılık yönü yalnızca aşağıya: arayüzler çekirdeği bilir, çekirdek arayüzleri bilmez.</text>
+
+<!-- SUNUM -->
+<text x="100" y="82" font-size="10.5" font-weight="700" fill="#6366F1" letter-spacing="1">SUNUM KATMANI</text>
+<rect x="100" y="92" width="290" height="56" rx="10" fill="#EEF2FF" stroke="#6366F1" stroke-width="1.5"/>
+<text x="245" y="115" font-size="13.5" font-weight="700" fill="#1E1B4B" text-anchor="middle">rotaist-cli</text>
+<text x="245" y="133" font-size="10" fill="#4B5563" text-anchor="middle">Türkçe menü · ANSI renkli rota çıktısı · betik modu</text>
+<rect x="430" y="92" width="330" height="56" rx="10" fill="#EEF2FF" stroke="#6366F1" stroke-width="1.5"/>
+<text x="595" y="115" font-size="13.5" font-weight="700" fill="#1E1B4B" text-anchor="middle">rotaist-gui  (SFML + Dear ImGui)</text>
+<text x="595" y="133" font-size="10" fill="#4B5563" text-anchor="middle">şematik harita · paneller · düzenleme modu · animasyon</text>
+<line x1="245" y1="148" x2="245" y2="196" stroke="#94A3B8" stroke-width="1.6" marker-end="url(#ok)"/>
+<line x1="595" y1="148" x2="595" y2="196" stroke="#94A3B8" stroke-width="1.6" marker-end="url(#ok)"/>
+
+<!-- SERVIS -->
+<text x="100" y="192" font-size="10.5" font-weight="700" fill="#059669" letter-spacing="1">SERVİS KATMANI</text>
+<g font-size="12" font-weight="600" fill="#064E3B" text-anchor="middle">
+<rect x="100" y="202" width="150" height="52" rx="9" fill="#ECFDF5" stroke="#10B981" stroke-width="1.4"/>
+<text x="175" y="223">RoutePlanner</text><text x="175" y="240" font-size="9.5" font-weight="400" fill="#4B5563">mod seçimi, sonuç modeli</text>
+<rect x="266" y="202" width="160" height="52" rx="9" fill="#ECFDF5" stroke="#10B981" stroke-width="1.4"/>
+<text x="346" y="223">NetworkEditor</text><text x="346" y="240" font-size="9.5" font-weight="400" fill="#4B5563">kapat/aç · undo/redo (2 stack)</text>
+<rect x="442" y="202" width="150" height="52" rx="9" fill="#ECFDF5" stroke="#10B981" stroke-width="1.4"/>
+<text x="517" y="223">CongestionManager</text><text x="517" y="240" font-size="9.5" font-weight="400" fill="#4B5563">saat profili · elle ayar</text>
+<rect x="608" y="202" width="152" height="52" rx="9" fill="#ECFDF5" stroke="#10B981" stroke-width="1.4"/>
+<text x="684" y="223">BatchProcessor</text><text x="684" y="240" font-size="9.5" font-weight="400" fill="#4B5563">FIFO görev kuyruğu (Queue)</text>
+</g>
+<line x1="430" y1="254" x2="430" y2="302" stroke="#94A3B8" stroke-width="1.6" marker-end="url(#ok)"/>
+
+<!-- ALGO -->
+<text x="100" y="298" font-size="10.5" font-weight="700" fill="#D97706" letter-spacing="1">ALGORİTMA KATMANI</text>
+<g font-size="11.5" font-weight="600" fill="#7C2D12" text-anchor="middle">
+<rect x="100" y="308" width="128" height="52" rx="9" fill="#FFF7ED" stroke="#F59E0B" stroke-width="1.4"/>
+<text x="164" y="329">Dijkstra</text><text x="164" y="346" font-size="9.5" font-weight="400" fill="#4B5563">süre · MinHeap ile</text>
+<rect x="244" y="308" width="128" height="52" rx="9" fill="#FFF7ED" stroke="#F59E0B" stroke-width="1.4"/>
+<text x="308" y="329">BFS</text><text x="308" y="346" font-size="9.5" font-weight="400" fill="#4B5563">hat grafı · en az aktarma</text>
+<rect x="388" y="308" width="128" height="52" rx="9" fill="#FFF7ED" stroke="#F59E0B" stroke-width="1.4"/>
+<text x="452" y="329">Çok Kriterli</text><text x="452" y="346" font-size="9.5" font-weight="400" fill="#4B5563">ağırlıklı maliyet</text>
+<rect x="532" y="308" width="112" height="52" rx="9" fill="#FFF7ED" stroke="#F59E0B" stroke-width="1.4"/>
+<text x="588" y="329">Alternatifler</text><text x="588" y="346" font-size="9.5" font-weight="400" fill="#4B5563">ceza yöntemi ×3</text>
+<rect x="660" y="308" width="100" height="52" rx="9" fill="#FFF7ED" stroke="#F59E0B" stroke-width="1.4"/>
+<text x="710" y="329">Sırala / Ara</text><text x="710" y="346" font-size="9.5" font-weight="400" fill="#4B5563">3 sıralama + binary</text>
+</g>
+<line x1="430" y1="360" x2="430" y2="408" stroke="#94A3B8" stroke-width="1.6" marker-end="url(#ok)"/>
+
+<!-- MODEL -->
+<text x="100" y="404" font-size="10.5" font-weight="700" fill="#2563EB" letter-spacing="1">MODEL KATMANI</text>
+<g font-size="11.5" font-weight="600" fill="#1E3A8A" text-anchor="middle">
+<rect x="100" y="414" width="164" height="52" rx="9" fill="#EFF6FF" stroke="#3B82F6" stroke-width="1.4"/>
+<text x="182" y="435">Network</text><text x="182" y="452" font-size="9.5" font-weight="400" fill="#4B5563">adjacency list · kenar bayrakları</text>
+<rect x="280" y="414" width="164" height="52" rx="9" fill="#EFF6FF" stroke="#3B82F6" stroke-width="1.4"/>
+<text x="362" y="435">StateGraph</text><text x="362" y="452" font-size="9.5" font-weight="400" fill="#4B5563">(durak, hat) düğümleri</text>
+<rect x="460" y="414" width="140" height="52" rx="9" fill="#EFF6FF" stroke="#3B82F6" stroke-width="1.4"/>
+<text x="530" y="435">Timetable</text><text x="530" y="452" font-size="9.5" font-weight="400" fill="#4B5563">sefer dizileri (sıralı)</text>
+<rect x="616" y="414" width="144" height="52" rx="9" fill="#EFF6FF" stroke="#3B82F6" stroke-width="1.4"/>
+<text x="688" y="435">StopIndex</text><text x="688" y="452" font-size="9.5" font-weight="400" fill="#4B5563">AVL (isim) + dizi (id)</text>
+</g>
+<line x1="430" y1="466" x2="430" y2="514" stroke="#94A3B8" stroke-width="1.6" marker-end="url(#ok)"/>
+
+<!-- DS -->
+<text x="100" y="510" font-size="10.5" font-weight="700" fill="#DB2777" letter-spacing="1">VERİ YAPILARI KÜTÜPHANESİ — TAMAMI ELLE YAZILMIŞ, ŞABLON (TEMPLATE)</text>
+<g font-size="11.5" font-weight="600" fill="#831843" text-anchor="middle">
+<rect x="100" y="520" width="86" height="42" rx="9" fill="#FDF2F8" stroke="#EC4899" stroke-width="1.4"/><text x="143" y="545">AVL Tree</text>
+<rect x="196" y="520" width="86" height="42" rx="9" fill="#FDF2F8" stroke="#EC4899" stroke-width="1.4"/><text x="239" y="545">MinHeap</text>
+<rect x="292" y="520" width="96" height="42" rx="9" fill="#FDF2F8" stroke="#EC4899" stroke-width="1.4"/><text x="340" y="545">Queue</text>
+<rect x="398" y="520" width="76" height="42" rx="9" fill="#FDF2F8" stroke="#EC4899" stroke-width="1.4"/><text x="436" y="545">Stack</text>
+<rect x="484" y="520" width="96" height="42" rx="9" fill="#FDF2F8" stroke="#EC4899" stroke-width="1.4"/><text x="532" y="545">DynArray</text>
+<rect x="590" y="520" width="90" height="42" rx="9" fill="#FDF2F8" stroke="#EC4899" stroke-width="1.4"/><text x="635" y="545">HashMap</text>
+<rect x="690" y="520" width="70" height="42" rx="9" fill="#FDF2F8" stroke="#EC4899" stroke-width="1.4" stroke-dasharray="4,3"/><text x="725" y="545">Trie*</text>
+</g>
+<text x="100" y="586" font-size="10" fill="#64748B">Queue = halka tampon (ring buffer) · * Trie: otomatik tamamlama için planlı genişleme (v1.1) · hazır container kullanılmaz (std::string hariç)</text>
+
+<!-- IO + DATA -->
+<rect x="790" y="202" width="146" height="264" rx="10" fill="#F5F3FF" stroke="#8B5CF6" stroke-width="1.5"/>
+<text x="863" y="228" font-size="12.5" font-weight="700" fill="#4C1D95" text-anchor="middle">I/O KATMANI</text>
+<g font-size="10" fill="#4B5563" text-anchor="middle">
+<text x="863" y="252">CSV okuyucu (duraklar)</text>
+<text x="863" y="270">JSON okuyucu/yazıcı</text>
+<text x="863" y="288">(hatlar, config, sonuç)</text>
+<text x="863" y="312">Şema doğrulama</text>
+<text x="863" y="330">Referans bütünlüğü</text>
+<text x="863" y="354">Hata mesajları (TR)</text>
+<text x="863" y="378">Dışa aktarım:</text>
+<text x="863" y="396">rota.json / rota.csv</text>
+</g>
+<line x1="760" y1="228" x2="790" y2="228" stroke="#94A3B8" stroke-width="1.6" marker-end="url(#ok)"/>
+<line x1="863" y1="466" x2="863" y2="496" stroke="#94A3B8" stroke-width="1.6" marker-end="url(#ok)"/>
+<path d="M800,514 a63,12 0 0,1 126,0 v52 a63,12 0 0,1 -126,0 Z" fill="#F9FAFB" stroke="#6B7280" stroke-width="1.4"/>
+<ellipse cx="863" cy="514" rx="63" ry="12" fill="#F3F4F6" stroke="#6B7280" stroke-width="1.4"/>
+<text x="863" y="540" font-size="10.5" font-weight="700" fill="#374151" text-anchor="middle">data/</text>
+<text x="863" y="556" font-size="9" fill="#6B7280" text-anchor="middle">stops.csv · lines.json</text>
+<text x="863" y="570" font-size="9" fill="#6B7280" text-anchor="middle">config.json · requests.json</text>
+
+<text x="30" y="620" font-size="10.5" fill="#64748B">tests/ (doctest): DS birim testleri · altın dosya rota testleri · rastgele graf fuzz · performans kıyaslamaları — her katmana bağımsız erişir.</text>
+</svg>
+<figcaption>Katmanlı mimari</figcaption></figure>
+<p><strong>Kural:</strong> Bağımlılıklar yalnızca aşağıya akar. <code>rotaist-cli</code> ve <code>rotaist-gui</code> aynı çekirdek kütüphaneyi (<code>rotaist_core</code>) kullanır; çekirdek hiçbir arayüzü bilmez. Bu sayede GUI sonradan eklense bile çekirdek tek satır değişmez — ve CLI'da çalışan her şey GUI'da da çalışır.</p>
+<table>
+<thead>
+<tr>
+<th>Katman</th>
+<th>İçerik</th>
+<th>Sorumluluk</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Sunum</td>
+<td><code>cli/</code>, <code>gui/</code></td>
+<td>Menü/etkileşim, biçimli çıktı, harita çizimi</td>
+</tr>
+<tr>
+<td>Servis</td>
+<td><code>RoutePlanner</code>, <code>NetworkEditor</code>, <code>CongestionManager</code>, <code>BatchProcessor</code></td>
+<td>İş akışı: mod seçimi, düzenleme + undo/redo, yoğunluk, toplu sorgu</td>
+</tr>
+<tr>
+<td>Algoritma</td>
+<td><code>dijkstra</code>, <code>bfs</code>, <code>multicriteria</code>, <code>alternatives</code>, <code>sort/search</code></td>
+<td>Saf fonksiyonlar: graf + parametre → sonuç</td>
+</tr>
+<tr>
+<td>Model</td>
+<td><code>Network</code>, <code>StateGraph</code>, <code>Timetable</code>, <code>StopIndex</code></td>
+<td>Graf temsili, durum grafı, sefer dizileri, indeksler</td>
+</tr>
+<tr>
+<td>DS kütüphanesi</td>
+<td><code>ds/</code></td>
+<td>Elle yazılmış şablon yapılar; hiçbir iş mantığı içermez</td>
+</tr>
+<tr>
+<td>I/O</td>
+<td><code>io/</code></td>
+<td>CSV/JSON okuma-yazma, şema doğrulama, Türkçe hata mesajları</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Repo yapısı:</strong></p>
+<pre><code>rota-ist/
+├── CMakeLists.txt
+├── data/                  # stops.csv, lines.json, config.json, requests.json
+├── src/
+│   ├── ds/                # avl_tree.hpp, min_heap.hpp, queue.hpp, stack.hpp,
+│   │                      # dynamic_array.hpp, hash_map.hpp, trie.hpp (v1.1),
+│   │                      # sorting.hpp, binary_search.hpp
+│   ├── model/             # stop, line, edge, network, state_graph, timetable, stop_index
+│   ├── algo/              # dijkstra, bfs, multicriteria, alternatives, route
+│   ├── service/           # planner, editor (command+undo), congestion, batch
+│   ├── io/                # csv_reader, json_io, loader, validator, exporter
+│   ├── cli/               # main_cli.cpp, menu, render (ANSI)
+│   ├── gui/               # main_gui.cpp, map_view, panels, theme
+│   └── core/              # types, error, clock
+├── tests/                 # doctest birim + altın dosya + fuzz + bench
+├── tools/                 # make_map.py (yalnızca doküman üretimi)
+└── docs/                  # bu plan, karmaşıklık raporu, kullanım kılavuzu, figures/
+</code></pre>
+<p><strong>Kütüphane politikası (hocaya teyit edilecek):</strong> Çekirdek veri yapıları ve algoritmalar %100 elle. Üçüncü parti yalnızca: <code>nlohmann/json</code> (JSON ayrıştırma — tek header), <code>SFML + Dear ImGui + ImGui-SFML</code> (GUI), <code>doctest</code> (test). Çekirdekte <code>std::string</code> ve <code>std::fstream</code> dışında hazır container kullanılmaz; <code>std::sort</code>/<code>std::priority_queue</code> yalnızca <strong>test oraklesi</strong> olarak test kodunda yer alır.</p>
+<hr />
+<h2 id="3-veri-modeli-ve-graf-temsili">3. Veri Modeli ve Graf Temsili</h2>
+<h3 id="31-varlklar">3.1 Varlıklar</h3>
+<table>
+<thead>
+<tr>
+<th>Varlık</th>
+<th>Alanlar</th>
+<th>Not</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>Stop</code></td>
+<td><code>id (int)</code>, <code>name</code>, <code>district</code>, <code>x, y (şematik koordinat)</code></td>
+<td>id 1..N sürekli; isim benzersiz</td>
+</tr>
+<tr>
+<td><code>Line</code></td>
+<td><code>id ("M2","34"...)</code>, <code>name</code>, <code>mode</code>, <code>color</code>, <code>headway_min</code>, <code>service{start,end}</code>, <code>stops[]</code>, <code>segment_times[]</code>, <code>congestion_sensitivity</code></td>
+<td>Çift yönlü kabul edilir</td>
+</tr>
+<tr>
+<td><code>Edge</code> (türetilmiş)</td>
+<td><code>from, to, line_id, base_time, closed (bayrak), congestion_override</code></td>
+<td>Yüklenirken hatlardan üretilir</td>
+</tr>
+<tr>
+<td><code>Network</code></td>
+<td><code>DynArray&lt;Stop&gt;</code>, <code>DynArray&lt;Line&gt;</code>, <strong>adjacency list</strong></td>
+<td>Kenar kapatma = bayrak, O(1)</td>
+</tr>
+<tr>
+<td><code>Timetable</code></td>
+<td>hat başına <strong>sıralı sefer dizisi</strong> (dk cinsinden)</td>
+<td>Servis penceresi + headway'den üretilir</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Adjacency list:</strong> düğüm başına <code>DynArray&lt;Edge&gt;</code>; paralel kenar serbest (aynı durak çifti arasında M2 ve 34 gibi). Kenar silme fiziksel değil <strong>bayrak</strong> ile yapılır → kapat/aç O(1), undo/redo ucuz, graf yapısı bozulmaz.</p>
+<h3 id="32-kritik-karar-durum-graf-aktarma-modellemesi">3.2 Kritik karar: Durum Grafı (aktarma modellemesi)</h3>
+<figure><svg role="img" aria-label="Durum grafı" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 940 470" font-family="Segoe UI, Arial, sans-serif">
+<defs>
+<marker id="a2" markerUnits="userSpaceOnUse" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto"><path d="M0,0 L9,5 L0,10 Z" fill="#64748B"/></marker>
+</defs>
+<rect width="940" height="470" fill="#FFFFFF"/>
+<text x="24" y="32" font-size="17" font-weight="700" fill="#0F172A">Aktarma Modellemesi: Neden Durum Grafı?</text>
+
+<!-- SOL PANEL -->
+<rect x="20" y="52" width="420" height="330" rx="12" fill="#FEF2F2" stroke="#FCA5A5" stroke-width="1.4"/>
+<text x="40" y="82" font-size="13" font-weight="700" fill="#991B1B">1) Yalın durak grafı — aktarma maliyeti kaybolur</text>
+<g font-size="11.5" fill="#111827" text-anchor="middle">
+<circle cx="90" cy="180" r="7" fill="#fff" stroke="#334155" stroke-width="2"/>
+<text x="90" y="158">Mecidiyeköy</text>
+<circle cx="250" cy="180" r="7" fill="#fff" stroke="#334155" stroke-width="2"/>
+<text x="250" y="158">Gayrettepe</text>
+<circle cx="395" cy="180" r="7" fill="#fff" stroke="#334155" stroke-width="2"/>
+<text x="395" y="158">Altunizade</text>
+</g>
+<path d="M97,174 C150,140 200,140 243,174" fill="none" stroke="#00A94F" stroke-width="3.5" marker-end="url(#a2)"/>
+<text x="170" y="140" font-size="10.5" fill="#00A94F" text-anchor="middle" font-weight="600">M2 · 2 dk</text>
+<path d="M97,188 C150,224 200,224 243,188" fill="none" stroke="#E67E22" stroke-width="3.5" marker-end="url(#a2)"/>
+<text x="170" y="232" font-size="10.5" fill="#E67E22" text-anchor="middle" font-weight="600">34 · 2 dk</text>
+<line x1="257" y1="180" x2="386" y2="180" stroke="#E67E22" stroke-width="3.5" marker-end="url(#a2)"/>
+<text x="322" y="170" font-size="10.5" fill="#E67E22" text-anchor="middle" font-weight="600">34 · 8 dk</text>
+<text x="40" y="282" font-size="11" fill="#7F1D1D">M2 ile gelip Gayrettepe'de 34'e binen yolcu 5 dk aktarma</text>
+<text x="40" y="300" font-size="11" fill="#7F1D1D">yürür. Ama düğüm sadece "Gayrettepe" ise, hangi hatla</text>
+<text x="40" y="318" font-size="11" fill="#7F1D1D">geldiğini bilemez → Dijkstra aktarmayı bedava sanır. ✗</text>
+<text x="40" y="352" font-size="10.5" fill="#991B1B" font-style="italic">Çözüm: düğümü (durak, hat) ikilisi yap — durum grafı.</text>
+
+<!-- SAG PANEL -->
+<rect x="460" y="52" width="460" height="330" rx="12" fill="#F0FDF4" stroke="#86EFAC" stroke-width="1.4"/>
+<text x="480" y="82" font-size="13" font-weight="700" fill="#166534">2) Durum grafı — düğüm = (durak, hat) ✓</text>
+<!-- vurgulu rota -->
+<path d="M560,140 L780,140 L780,268 L866,330" fill="none" stroke="#FDE68A" stroke-width="12" stroke-linecap="round" stroke-linejoin="round" opacity="0.85"/>
+<g font-size="10.5" fill="#111827" text-anchor="middle">
+<rect x="486" y="122" width="148" height="34" rx="17" fill="#FFFFFF" stroke="#00A94F" stroke-width="2"/>
+<text x="560" y="143">(Mecidiyeköy, M2)</text>
+<rect x="706" y="122" width="148" height="34" rx="17" fill="#FFFFFF" stroke="#00A94F" stroke-width="2"/>
+<text x="780" y="143">(Gayrettepe, M2)</text>
+<rect x="486" y="250" width="148" height="34" rx="17" fill="#FFFFFF" stroke="#E67E22" stroke-width="2"/>
+<text x="560" y="271">(Mecidiyeköy, 34)</text>
+<rect x="706" y="250" width="148" height="34" rx="17" fill="#FFFFFF" stroke="#E67E22" stroke-width="2"/>
+<text x="780" y="271">(Gayrettepe, 34)</text>
+<rect x="792" y="316" width="120" height="34" rx="17" fill="#FFFFFF" stroke="#E67E22" stroke-width="2"/>
+<text x="852" y="337">(Altunizade, 34)</text>
+</g>
+<line x1="634" y1="139" x2="702" y2="139" stroke="#00A94F" stroke-width="3" marker-end="url(#a2)"/>
+<text x="668" y="128" font-size="10" fill="#00A94F" text-anchor="middle" font-weight="600">2 dk</text>
+<line x1="634" y1="267" x2="702" y2="267" stroke="#E67E22" stroke-width="3" marker-end="url(#a2)"/>
+<text x="668" y="256" font-size="10" fill="#E67E22" text-anchor="middle" font-weight="600">2 dk</text>
+<line x1="800" y1="284" x2="838" y2="314" stroke="#E67E22" stroke-width="3" marker-end="url(#a2)"/>
+<text x="842" y="296" font-size="10" fill="#E67E22" font-weight="600">8 dk</text>
+<line x1="560" y1="156" x2="560" y2="246" stroke="#64748B" stroke-width="2" stroke-dasharray="5,4" marker-end="url(#a2)"/>
+<text x="548" y="205" font-size="10" fill="#475569" text-anchor="end">aktarma 5 dk</text>
+<line x1="780" y1="156" x2="780" y2="246" stroke="#64748B" stroke-width="2" stroke-dasharray="5,4" marker-end="url(#a2)"/>
+<text x="792" y="205" font-size="10" fill="#475569">aktarma 5 dk</text>
+<text x="480" y="368" font-size="10.5" fill="#166534">Aktarma artık bir kenar: maliyeti ve sayısı doğal olarak ölçülür.</text>
+
+<text x="24" y="416" font-size="11.5" fill="#334155">Sarı yol: M2 ile gel → Gayrettepe'de 34'e aktar (5 dk) → Altunizade. Toplam 2 + 5 + 8 = 15 dk, 1 aktarma.</text>
+<text x="24" y="440" font-size="11" fill="#64748B">Demo ağda: 46 durak → 66 durum düğümü · 114 sürüş kenarı + 48 aktarma kenarı = 162 kenar. Aynı hatta devam = aktarma yok.</text>
+</svg>
+<figcaption>Durum grafı</figcaption></figure>
+<p>Yalın durak grafında "Gayrettepe" tek düğümdür; M2 ile gelip 34'e binen yolcunun 5 dk aktarma yürümesini Dijkstra <strong>göremez</strong>, çünkü düğüm hangi hatla geldiğini tutmaz. Çözüm:</p>
+<ul>
+<li><strong>Düğüm = (durak, hat)</strong> ikilisi ("durum"). Sürüş kenarları aynı hat içinde kalır.</li>
+<li><strong>Aktarma kenarı:</strong> aynı duraktaki iki hat durumu arasında, ağırlığı <code>transfer_walk_min</code> (varsayılan 5 dk, durak bazında override edilebilir).</li>
+<li>Aynı hatta devam etmek aktarma değildir → ceza yok. Başlangıç/varış için sanal kaynak/hedef durumları eklenir (kaynak → duraktaki tüm hat durumları, maliyet 0; hat durumları → hedef, maliyet 0).</li>
+</ul>
+<p><strong>Demo ağın ölçekleri:</strong> 46 durak → <strong>66 durum düğümü</strong>; 57 segment → <strong>114 yönlü sürüş kenarı</strong>; 16 aktarma durağı → <strong>48 aktarma kenarı</strong>; toplam <strong>162 kenar</strong>. Durum grafı bir kez kurulur (O(Σ hat uzunluğu + Σ k²)), düzenlemelerde yalnız kenar bayrakları değişir.</p>
+<p>Bu model sayesinde <strong>üç ölçüt de aynı graf üzerinde</strong> hesaplanır: süre (Dijkstra), aktarma sayısı (BFS/leksikografik), ağırlıklı maliyet (Dijkstra).</p>
+<h3 id="33-hat-graf-en-az-aktarma-icin-ikincil-graf">3.3 Hat grafı (en az aktarma için ikincil graf)</h3>
+<p>Düğüm = hat (9 tane); iki hat, en az bir ortak durak paylaşıyorsa kenar var. <strong>BFS</strong> ile kaynak hatlarından hedef hatlarına en kısa hat zinciri bulunur → aktarma sayısı = zincir uzunluğu − 1. Beton durak yolu, ardışık hatların ortak durakları arasından <strong>hat içi prefix-sum dizisiyle O(1)</strong> süre karşılaştırması yapılarak seçilir. (v1.1 ince ayar: durum grafında leksikografik <code>(aktarma, süre)</code> Dijkstra'sı ile tam optimum.)</p>
+<hr />
+<h2 id="4-demo-veri-seti-istanbul-esinli-mini-ag">4. Demo Veri Seti: İstanbul-Esinli Mini Ağ</h2>
+<figure><svg role="img" aria-label="Demo ağı haritası" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 720" font-family="Segoe UI, Arial, sans-serif">
+<rect width="1200" height="720" fill="#F6F8FA"/>
+<path d="M0,662 C260,640 520,672 760,656 C980,642 1090,668 1200,652 L1200,720 L0,720 Z" fill="#D6E6F2"/>
+<path d="M774,-10 C758,150 798,300 772,450 C758,545 770,600 764,668" stroke="#D6E6F2" stroke-width="62" fill="none" stroke-linecap="round"/>
+<path d="M762,468 C700,468 636,452 552,480" stroke="#D6E6F2" stroke-width="24" fill="none" stroke-linecap="round"/>
+<text x="786" y="250" fill="#7FA8C9" font-size="13" transform="rotate(83 786 250)">İstanbul Boğazı</text>
+<text x="330" y="700" fill="#7FA8C9" font-size="13">Marmara Denizi</text>
+<text x="596" y="462" fill="#7FA8C9" font-size="10">Haliç</text>
+<polyline points="40.0,502.0 80.0,494.0 120.0,486.0 160.0,478.0 196.0,470.0 188.0,544.0 252.0,498.0 298.0,478.0 330.0,420.0 420.0,362.0 580.0,318.0 580.0,264.0 852.0,384.0 918.0,588.0" fill="none" stroke="#E67E22" stroke-width="8" stroke-linecap="round" stroke-linejoin="round" opacity="0.92"/>
+<polyline points="452.0,588.0 410.0,552.0 356.0,516.0 298.0,478.0 238.0,508.0 188.0,544.0 128.0,584.0 58.0,620.0" fill="none" stroke="#E4002B" stroke-width="4.6" stroke-linecap="round" stroke-linejoin="round" opacity="0.92"/>
+<polyline points="580.0,60.0 580.0,108.0 580.0,156.0 580.0,210.0 580.0,264.0 580.0,318.0 580.0,372.0 580.0,426.0 556.0,486.0 508.0,536.0 452.0,588.0" fill="none" stroke="#00A94F" stroke-width="4.6" stroke-linecap="round" stroke-linejoin="round" opacity="0.92"/>
+<polyline points="108.0,438.0 188.0,544.0 298.0,478.0 410.0,552.0 452.0,540.0 500.0,558.0 552.0,574.0 606.0,554.0 648.0,528.0 660.0,492.0 688.0,456.0 716.0,424.0" fill="none" stroke="#0057A8" stroke-width="4.6" stroke-linecap="round" stroke-linejoin="round" opacity="0.92"/>
+<polyline points="128.0,584.0 452.0,588.0 648.0,528.0 836.0,468.0 866.0,540.0 918.0,588.0 1008.0,618.0 1130.0,610.0" fill="none" stroke="#00B5AD" stroke-width="4.6" stroke-linecap="round" stroke-linejoin="round" opacity="0.92"/>
+<polyline points="818.0,598.0 866.0,540.0 928.0,548.0 992.0,552.0 1008.0,618.0 1078.0,584.0 1148.0,524.0" fill="none" stroke="#E84393" stroke-width="4.6" stroke-linecap="round" stroke-linejoin="round" opacity="0.92"/>
+<polyline points="580.0,426.0 716.0,424.0" fill="none" stroke="#8E44AD" stroke-width="4.6" stroke-linecap="round" stroke-linejoin="round" opacity="0.92"/>
+<polyline points="660.0,492.0 818.0,598.0" fill="none" stroke="#14508C" stroke-width="3.2" stroke-dasharray="7,6" stroke-linecap="round" opacity="0.9"/>
+<polyline points="660.0,492.0 836.0,468.0" fill="none" stroke="#4A90D9" stroke-width="3.2" stroke-dasharray="7,6" stroke-linecap="round" opacity="0.9"/>
+<circle cx="580.0" cy="60.0" r="3.6" fill="#FFFFFF" stroke="#4B5563" stroke-width="1.4"/>
+<circle cx="580.0" cy="108.0" r="3.6" fill="#FFFFFF" stroke="#4B5563" stroke-width="1.4"/>
+<circle cx="580.0" cy="156.0" r="3.6" fill="#FFFFFF" stroke="#4B5563" stroke-width="1.4"/>
+<circle cx="580.0" cy="210.0" r="3.6" fill="#FFFFFF" stroke="#4B5563" stroke-width="1.4"/>
+<circle cx="580.0" cy="264.0" r="5.6" fill="#FFFFFF" stroke="#111827" stroke-width="2.2"/>
+<circle cx="580.0" cy="318.0" r="5.6" fill="#FFFFFF" stroke="#111827" stroke-width="2.2"/>
+<circle cx="580.0" cy="372.0" r="3.6" fill="#FFFFFF" stroke="#4B5563" stroke-width="1.4"/>
+<circle cx="580.0" cy="426.0" r="5.6" fill="#FFFFFF" stroke="#111827" stroke-width="2.2"/>
+<circle cx="556.0" cy="486.0" r="3.6" fill="#FFFFFF" stroke="#4B5563" stroke-width="1.4"/>
+<circle cx="508.0" cy="536.0" r="3.6" fill="#FFFFFF" stroke="#4B5563" stroke-width="1.4"/>
+<circle cx="452.0" cy="588.0" r="5.6" fill="#FFFFFF" stroke="#111827" stroke-width="2.2"/>
+<circle cx="410.0" cy="552.0" r="5.6" fill="#FFFFFF" stroke="#111827" stroke-width="2.2"/>
+<circle cx="356.0" cy="516.0" r="3.6" fill="#FFFFFF" stroke="#4B5563" stroke-width="1.4"/>
+<circle cx="298.0" cy="478.0" r="5.6" fill="#FFFFFF" stroke="#111827" stroke-width="2.2"/>
+<circle cx="238.0" cy="508.0" r="3.6" fill="#FFFFFF" stroke="#4B5563" stroke-width="1.4"/>
+<circle cx="188.0" cy="544.0" r="5.6" fill="#FFFFFF" stroke="#111827" stroke-width="2.2"/>
+<circle cx="128.0" cy="584.0" r="5.6" fill="#FFFFFF" stroke="#111827" stroke-width="2.2"/>
+<circle cx="58.0" cy="620.0" r="3.6" fill="#FFFFFF" stroke="#4B5563" stroke-width="1.4"/>
+<circle cx="108.0" cy="438.0" r="3.6" fill="#FFFFFF" stroke="#4B5563" stroke-width="1.4"/>
+<circle cx="452.0" cy="540.0" r="3.6" fill="#FFFFFF" stroke="#4B5563" stroke-width="1.4"/>
+<circle cx="500.0" cy="558.0" r="3.6" fill="#FFFFFF" stroke="#4B5563" stroke-width="1.4"/>
+<circle cx="552.0" cy="574.0" r="3.6" fill="#FFFFFF" stroke="#4B5563" stroke-width="1.4"/>
+<circle cx="606.0" cy="554.0" r="3.6" fill="#FFFFFF" stroke="#4B5563" stroke-width="1.4"/>
+<circle cx="648.0" cy="528.0" r="5.6" fill="#FFFFFF" stroke="#111827" stroke-width="2.2"/>
+<circle cx="660.0" cy="492.0" r="5.6" fill="#FFFFFF" stroke="#111827" stroke-width="2.2"/>
+<circle cx="688.0" cy="456.0" r="3.6" fill="#FFFFFF" stroke="#4B5563" stroke-width="1.4"/>
+<circle cx="716.0" cy="424.0" r="5.6" fill="#FFFFFF" stroke="#111827" stroke-width="2.2"/>
+<circle cx="836.0" cy="468.0" r="5.6" fill="#FFFFFF" stroke="#111827" stroke-width="2.2"/>
+<circle cx="866.0" cy="540.0" r="5.6" fill="#FFFFFF" stroke="#111827" stroke-width="2.2"/>
+<circle cx="918.0" cy="588.0" r="5.6" fill="#FFFFFF" stroke="#111827" stroke-width="2.2"/>
+<circle cx="1008.0" cy="618.0" r="5.6" fill="#FFFFFF" stroke="#111827" stroke-width="2.2"/>
+<circle cx="1130.0" cy="610.0" r="3.6" fill="#FFFFFF" stroke="#4B5563" stroke-width="1.4"/>
+<circle cx="818.0" cy="598.0" r="5.6" fill="#FFFFFF" stroke="#111827" stroke-width="2.2"/>
+<circle cx="928.0" cy="548.0" r="3.6" fill="#FFFFFF" stroke="#4B5563" stroke-width="1.4"/>
+<circle cx="992.0" cy="552.0" r="3.6" fill="#FFFFFF" stroke="#4B5563" stroke-width="1.4"/>
+<circle cx="1078.0" cy="584.0" r="3.6" fill="#FFFFFF" stroke="#4B5563" stroke-width="1.4"/>
+<circle cx="1148.0" cy="524.0" r="3.6" fill="#FFFFFF" stroke="#4B5563" stroke-width="1.4"/>
+<circle cx="40.0" cy="502.0" r="3.6" fill="#FFFFFF" stroke="#4B5563" stroke-width="1.4"/>
+<circle cx="80.0" cy="494.0" r="3.6" fill="#FFFFFF" stroke="#4B5563" stroke-width="1.4"/>
+<circle cx="120.0" cy="486.0" r="3.6" fill="#FFFFFF" stroke="#4B5563" stroke-width="1.4"/>
+<circle cx="160.0" cy="478.0" r="3.6" fill="#FFFFFF" stroke="#4B5563" stroke-width="1.4"/>
+<circle cx="196.0" cy="470.0" r="3.6" fill="#FFFFFF" stroke="#4B5563" stroke-width="1.4"/>
+<circle cx="252.0" cy="498.0" r="3.6" fill="#FFFFFF" stroke="#4B5563" stroke-width="1.4"/>
+<circle cx="330.0" cy="420.0" r="3.6" fill="#FFFFFF" stroke="#4B5563" stroke-width="1.4"/>
+<circle cx="420.0" cy="362.0" r="3.6" fill="#FFFFFF" stroke="#4B5563" stroke-width="1.4"/>
+<circle cx="852.0" cy="384.0" r="3.6" fill="#FFFFFF" stroke="#4B5563" stroke-width="1.4"/>
+<text x="572.0" y="63.5" font-size="9.5" text-anchor="end" fill="none" stroke="#F6F8FA" stroke-width="3">Hacıosman</text>
+<text x="572.0" y="63.5" font-size="9.5" text-anchor="end" fill="#1F2937">Hacıosman</text>
+<text x="572.0" y="111.5" font-size="9.5" text-anchor="end" fill="none" stroke="#F6F8FA" stroke-width="3">Darüşşafaka</text>
+<text x="572.0" y="111.5" font-size="9.5" text-anchor="end" fill="#1F2937">Darüşşafaka</text>
+<text x="572.0" y="159.5" font-size="9.5" text-anchor="end" fill="none" stroke="#F6F8FA" stroke-width="3">İTÜ Ayazağa</text>
+<text x="572.0" y="159.5" font-size="9.5" text-anchor="end" fill="#1F2937">İTÜ Ayazağa</text>
+<text x="572.0" y="213.5" font-size="9.5" text-anchor="end" fill="none" stroke="#F6F8FA" stroke-width="3">Levent</text>
+<text x="572.0" y="213.5" font-size="9.5" text-anchor="end" fill="#1F2937">Levent</text>
+<text x="572.0" y="267.5" font-size="9.5" text-anchor="end" fill="none" stroke="#F6F8FA" stroke-width="3">Gayrettepe</text>
+<text x="572.0" y="267.5" font-size="9.5" text-anchor="end" fill="#1F2937">Gayrettepe</text>
+<text x="572.0" y="321.5" font-size="9.5" text-anchor="end" fill="none" stroke="#F6F8FA" stroke-width="3">Mecidiyeköy</text>
+<text x="572.0" y="321.5" font-size="9.5" text-anchor="end" fill="#1F2937">Mecidiyeköy</text>
+<text x="572.0" y="375.5" font-size="9.5" text-anchor="end" fill="none" stroke="#F6F8FA" stroke-width="3">Osmanbey</text>
+<text x="572.0" y="375.5" font-size="9.5" text-anchor="end" fill="#1F2937">Osmanbey</text>
+<text x="572.0" y="429.5" font-size="9.5" text-anchor="end" fill="none" stroke="#F6F8FA" stroke-width="3">Taksim</text>
+<text x="572.0" y="429.5" font-size="9.5" text-anchor="end" fill="#1F2937">Taksim</text>
+<text x="548.0" y="489.5" font-size="9.5" text-anchor="end" fill="none" stroke="#F6F8FA" stroke-width="3">Haliç</text>
+<text x="548.0" y="489.5" font-size="9.5" text-anchor="end" fill="#1F2937">Haliç</text>
+<text x="508.0" y="550.0" font-size="9.5" text-anchor="middle" fill="none" stroke="#F6F8FA" stroke-width="3">Vezneciler</text>
+<text x="508.0" y="550.0" font-size="9.5" text-anchor="middle" fill="#1F2937">Vezneciler</text>
+<text x="452.0" y="602.0" font-size="9.5" text-anchor="middle" fill="none" stroke="#F6F8FA" stroke-width="3">Yenikapı</text>
+<text x="452.0" y="602.0" font-size="9.5" text-anchor="middle" fill="#1F2937">Yenikapı</text>
+<text x="410.0" y="543.0" font-size="9.5" text-anchor="middle" fill="none" stroke="#F6F8FA" stroke-width="3">Aksaray</text>
+<text x="410.0" y="543.0" font-size="9.5" text-anchor="middle" fill="#1F2937">Aksaray</text>
+<text x="356.0" y="507.0" font-size="9.5" text-anchor="middle" fill="none" stroke="#F6F8FA" stroke-width="3">Emniyet-Fatih</text>
+<text x="356.0" y="507.0" font-size="9.5" text-anchor="middle" fill="#1F2937">Emniyet-Fatih</text>
+<text x="298.0" y="469.0" font-size="9.5" text-anchor="middle" fill="none" stroke="#F6F8FA" stroke-width="3">Topkapı</text>
+<text x="298.0" y="469.0" font-size="9.5" text-anchor="middle" fill="#1F2937">Topkapı</text>
+<text x="238.0" y="522.0" font-size="9.5" text-anchor="middle" fill="none" stroke="#F6F8FA" stroke-width="3">Merter</text>
+<text x="238.0" y="522.0" font-size="9.5" text-anchor="middle" fill="#1F2937">Merter</text>
+<text x="180.0" y="547.5" font-size="9.5" text-anchor="end" fill="none" stroke="#F6F8FA" stroke-width="3">Zeytinburnu</text>
+<text x="180.0" y="547.5" font-size="9.5" text-anchor="end" fill="#1F2937">Zeytinburnu</text>
+<text x="128.0" y="598.0" font-size="9.5" text-anchor="middle" fill="none" stroke="#F6F8FA" stroke-width="3">Bakırköy</text>
+<text x="128.0" y="598.0" font-size="9.5" text-anchor="middle" fill="#1F2937">Bakırköy</text>
+<text x="58.0" y="634.0" font-size="9.5" text-anchor="middle" fill="none" stroke="#F6F8FA" stroke-width="3">Atatürk Havalimanı</text>
+<text x="58.0" y="634.0" font-size="9.5" text-anchor="middle" fill="#1F2937">Atatürk Havalimanı</text>
+<text x="108.0" y="429.0" font-size="9.5" text-anchor="middle" fill="none" stroke="#F6F8FA" stroke-width="3">Bağcılar</text>
+<text x="108.0" y="429.0" font-size="9.5" text-anchor="middle" fill="#1F2937">Bağcılar</text>
+<text x="452.0" y="531.0" font-size="9.5" text-anchor="middle" fill="none" stroke="#F6F8FA" stroke-width="3">Laleli-İstanbul Üniversitesi</text>
+<text x="452.0" y="531.0" font-size="9.5" text-anchor="middle" fill="#1F2937">Laleli-İstanbul Üniversitesi</text>
+<text x="500.0" y="572.0" font-size="9.5" text-anchor="middle" fill="none" stroke="#F6F8FA" stroke-width="3">Beyazıt-Kapalıçarşı</text>
+<text x="500.0" y="572.0" font-size="9.5" text-anchor="middle" fill="#1F2937">Beyazıt-Kapalıçarşı</text>
+<text x="552.0" y="588.0" font-size="9.5" text-anchor="middle" fill="none" stroke="#F6F8FA" stroke-width="3">Sultanahmet</text>
+<text x="552.0" y="588.0" font-size="9.5" text-anchor="middle" fill="#1F2937">Sultanahmet</text>
+<text x="614.0" y="557.5" font-size="9.5" text-anchor="start" fill="none" stroke="#F6F8FA" stroke-width="3">Gülhane</text>
+<text x="614.0" y="557.5" font-size="9.5" text-anchor="start" fill="#1F2937">Gülhane</text>
+<text x="656.0" y="531.5" font-size="9.5" text-anchor="start" fill="none" stroke="#F6F8FA" stroke-width="3">Sirkeci</text>
+<text x="656.0" y="531.5" font-size="9.5" text-anchor="start" fill="#1F2937">Sirkeci</text>
+<text x="652.0" y="495.5" font-size="9.5" text-anchor="end" fill="none" stroke="#F6F8FA" stroke-width="3">Eminönü</text>
+<text x="652.0" y="495.5" font-size="9.5" text-anchor="end" fill="#1F2937">Eminönü</text>
+<text x="680.0" y="459.5" font-size="9.5" text-anchor="end" fill="none" stroke="#F6F8FA" stroke-width="3">Karaköy</text>
+<text x="680.0" y="459.5" font-size="9.5" text-anchor="end" fill="#1F2937">Karaköy</text>
+<text x="708.0" y="427.5" font-size="9.5" text-anchor="end" fill="none" stroke="#F6F8FA" stroke-width="3">Kabataş</text>
+<text x="708.0" y="427.5" font-size="9.5" text-anchor="end" fill="#1F2937">Kabataş</text>
+<text x="844.0" y="471.5" font-size="9.5" text-anchor="start" fill="none" stroke="#F6F8FA" stroke-width="3">Üsküdar</text>
+<text x="844.0" y="471.5" font-size="9.5" text-anchor="start" fill="#1F2937">Üsküdar</text>
+<text x="858.0" y="543.5" font-size="9.5" text-anchor="end" fill="none" stroke="#F6F8FA" stroke-width="3">Ayrılık Çeşmesi</text>
+<text x="858.0" y="543.5" font-size="9.5" text-anchor="end" fill="#1F2937">Ayrılık Çeşmesi</text>
+<text x="918.0" y="602.0" font-size="9.5" text-anchor="middle" fill="none" stroke="#F6F8FA" stroke-width="3">Söğütlüçeşme</text>
+<text x="918.0" y="602.0" font-size="9.5" text-anchor="middle" fill="#1F2937">Söğütlüçeşme</text>
+<text x="1008.0" y="632.0" font-size="9.5" text-anchor="middle" fill="none" stroke="#F6F8FA" stroke-width="3">Bostancı</text>
+<text x="1008.0" y="632.0" font-size="9.5" text-anchor="middle" fill="#1F2937">Bostancı</text>
+<text x="1130.0" y="601.0" font-size="9.5" text-anchor="middle" fill="none" stroke="#F6F8FA" stroke-width="3">Gebze</text>
+<text x="1130.0" y="601.0" font-size="9.5" text-anchor="middle" fill="#1F2937">Gebze</text>
+<text x="810.0" y="601.5" font-size="9.5" text-anchor="end" fill="none" stroke="#F6F8FA" stroke-width="3">Kadıköy</text>
+<text x="810.0" y="601.5" font-size="9.5" text-anchor="end" fill="#1F2937">Kadıköy</text>
+<text x="928.0" y="539.0" font-size="9.5" text-anchor="middle" fill="none" stroke="#F6F8FA" stroke-width="3">Ünalan</text>
+<text x="928.0" y="539.0" font-size="9.5" text-anchor="middle" fill="#1F2937">Ünalan</text>
+<text x="992.0" y="543.0" font-size="9.5" text-anchor="middle" fill="none" stroke="#F6F8FA" stroke-width="3">Kozyatağı</text>
+<text x="992.0" y="543.0" font-size="9.5" text-anchor="middle" fill="#1F2937">Kozyatağı</text>
+<text x="1078.0" y="598.0" font-size="9.5" text-anchor="middle" fill="none" stroke="#F6F8FA" stroke-width="3">Kartal</text>
+<text x="1078.0" y="598.0" font-size="9.5" text-anchor="middle" fill="#1F2937">Kartal</text>
+<text x="1140.0" y="527.5" font-size="9.5" text-anchor="end" fill="none" stroke="#F6F8FA" stroke-width="3">Sabiha Gökçen Havalimanı</text>
+<text x="1140.0" y="527.5" font-size="9.5" text-anchor="end" fill="#1F2937">Sabiha Gökçen Havalimanı</text>
+<text x="40.0" y="493.0" font-size="9.5" text-anchor="middle" fill="none" stroke="#F6F8FA" stroke-width="3">Avcılar</text>
+<text x="40.0" y="493.0" font-size="9.5" text-anchor="middle" fill="#1F2937">Avcılar</text>
+<text x="80.0" y="508.0" font-size="9.5" text-anchor="middle" fill="none" stroke="#F6F8FA" stroke-width="3">Küçükçekmece</text>
+<text x="80.0" y="508.0" font-size="9.5" text-anchor="middle" fill="#1F2937">Küçükçekmece</text>
+<text x="120.0" y="477.0" font-size="9.5" text-anchor="middle" fill="none" stroke="#F6F8FA" stroke-width="3">Sefaköy</text>
+<text x="120.0" y="477.0" font-size="9.5" text-anchor="middle" fill="#1F2937">Sefaköy</text>
+<text x="160.0" y="469.0" font-size="9.5" text-anchor="middle" fill="none" stroke="#F6F8FA" stroke-width="3">Yenibosna</text>
+<text x="160.0" y="469.0" font-size="9.5" text-anchor="middle" fill="#1F2937">Yenibosna</text>
+<text x="204.0" y="473.5" font-size="9.5" text-anchor="start" fill="none" stroke="#F6F8FA" stroke-width="3">Şirinevler</text>
+<text x="204.0" y="473.5" font-size="9.5" text-anchor="start" fill="#1F2937">Şirinevler</text>
+<text x="260.0" y="501.5" font-size="9.5" text-anchor="start" fill="none" stroke="#F6F8FA" stroke-width="3">Cevizlibağ</text>
+<text x="260.0" y="501.5" font-size="9.5" text-anchor="start" fill="#1F2937">Cevizlibağ</text>
+<text x="330.0" y="411.0" font-size="9.5" text-anchor="middle" fill="none" stroke="#F6F8FA" stroke-width="3">Edirnekapı</text>
+<text x="330.0" y="411.0" font-size="9.5" text-anchor="middle" fill="#1F2937">Edirnekapı</text>
+<text x="420.0" y="353.0" font-size="9.5" text-anchor="middle" fill="none" stroke="#F6F8FA" stroke-width="3">Okmeydanı</text>
+<text x="420.0" y="353.0" font-size="9.5" text-anchor="middle" fill="#1F2937">Okmeydanı</text>
+<text x="860.0" y="387.5" font-size="9.5" text-anchor="start" fill="none" stroke="#F6F8FA" stroke-width="3">Altunizade</text>
+<text x="860.0" y="387.5" font-size="9.5" text-anchor="start" fill="#1F2937">Altunizade</text>
+<text x="20" y="30" font-size="19" font-weight="700" fill="#111827">RotaİST — Demo Transit Ağı</text>
+<text x="20" y="48" font-size="11.5" fill="#6B7280">46 durak · 9 hat · 57 segment · 16 aktarma durağı (şematik yerleşim, süreler temsilî)</text>
+<rect x="882" y="24" width="296" height="208" rx="10" fill="#FFFFFF" stroke="#E5E7EB"/>
+<text x="898" y="46" font-size="12" font-weight="700" fill="#111827">HATLAR</text>
+<line x1="898" y1="64" x2="930" y2="64" stroke="#00A94F" stroke-width="4.5" stroke-linecap="round"/>
+<text x="938" y="67.5" font-size="10.5" fill="#374151">M2 Hacıosman–Yenikapı · 24 dk</text>
+<line x1="898" y1="82" x2="930" y2="82" stroke="#E4002B" stroke-width="4.5" stroke-linecap="round"/>
+<text x="938" y="85.5" font-size="10.5" fill="#374151">M1A Yenikapı–Atatürk Havalimanı · 19 dk</text>
+<line x1="898" y1="100" x2="930" y2="100" stroke="#0057A8" stroke-width="4.5" stroke-linecap="round"/>
+<text x="938" y="103.5" font-size="10.5" fill="#374151">T1 Bağcılar–Kabataş · 29 dk</text>
+<line x1="898" y1="118" x2="930" y2="118" stroke="#8E44AD" stroke-width="4.5" stroke-linecap="round"/>
+<text x="938" y="121.5" font-size="10.5" fill="#374151">F1 Taksim–Kabataş Füniküler · 2 dk</text>
+<line x1="898" y1="136" x2="930" y2="136" stroke="#00B5AD" stroke-width="4.5" stroke-linecap="round"/>
+<text x="938" y="139.5" font-size="10.5" fill="#374151">B1 Marmaray Bakırköy–Gebze · 36 dk</text>
+<line x1="898" y1="154" x2="930" y2="154" stroke="#E84393" stroke-width="4.5" stroke-linecap="round"/>
+<text x="938" y="157.5" font-size="10.5" fill="#374151">M4 Kadıköy–Sabiha Gökçen · 26 dk</text>
+<line x1="898" y1="172" x2="930" y2="172" stroke="#E67E22" stroke-width="4.5" stroke-linecap="round"/>
+<text x="938" y="175.5" font-size="10.5" fill="#374151">34 Metrobüs Avcılar–Söğütlüçeşme · 57 dk</text>
+<line x1="898" y1="190" x2="930" y2="190" stroke="#14508C" stroke-width="4.5" stroke-linecap="round" stroke-dasharray="5,4"/>
+<text x="938" y="193.5" font-size="10.5" fill="#374151">V1 Eminönü–Kadıköy Vapur · 20 dk</text>
+<line x1="898" y1="208" x2="930" y2="208" stroke="#4A90D9" stroke-width="4.5" stroke-linecap="round" stroke-dasharray="5,4"/>
+<text x="938" y="211.5" font-size="10.5" fill="#374151">V2 Eminönü–Üsküdar Vapur · 15 dk</text>
+</svg><figcaption>Demo ağı haritası</figcaption></figure>
+<p>Gerçek coğrafyadan esinlenen, <strong>süreleri temsilî</strong> (resmî tarife değildir) bir ağ. Şematik koordinatlar GUI haritasının temelidir. Dosyalar hazır: <code>data/stops.csv</code>, <code>data/lines.json</code>.</p>
+<table>
+<thead>
+<tr>
+<th>Hat</th>
+<th>Tür</th>
+<th>Güzergâh</th>
+<th>Durak</th>
+<th>Uçtan uca</th>
+<th>Sefer sıklığı</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>M2</td>
+<td>metro</td>
+<td>Hacıosman ↔ Yenikapı</td>
+<td>11</td>
+<td>24 dk</td>
+<td>6 dk</td>
+</tr>
+<tr>
+<td>M1A</td>
+<td>metro</td>
+<td>Yenikapı ↔ Atatürk Havalimanı</td>
+<td>8</td>
+<td>19 dk</td>
+<td>8 dk</td>
+</tr>
+<tr>
+<td>T1</td>
+<td>tramvay</td>
+<td>Bağcılar ↔ Kabataş</td>
+<td>12</td>
+<td>29 dk</td>
+<td>8 dk</td>
+</tr>
+<tr>
+<td>F1</td>
+<td>füniküler</td>
+<td>Taksim ↔ Kabataş</td>
+<td>2</td>
+<td>2 dk</td>
+<td>5 dk</td>
+</tr>
+<tr>
+<td>B1</td>
+<td>Marmaray</td>
+<td>Bakırköy ↔ Gebze</td>
+<td>8</td>
+<td>36 dk</td>
+<td>10 dk</td>
+</tr>
+<tr>
+<td>M4</td>
+<td>metro</td>
+<td>Kadıköy ↔ Sabiha Gökçen</td>
+<td>7</td>
+<td>26 dk</td>
+<td>8 dk</td>
+</tr>
+<tr>
+<td>V1</td>
+<td>vapur</td>
+<td>Eminönü ↔ Kadıköy</td>
+<td>2</td>
+<td>20 dk</td>
+<td>30 dk</td>
+</tr>
+<tr>
+<td>V2</td>
+<td>vapur</td>
+<td>Eminönü ↔ Üsküdar</td>
+<td>2</td>
+<td>15 dk</td>
+<td>30 dk</td>
+</tr>
+<tr>
+<td>34</td>
+<td>metrobüs</td>
+<td>Avcılar ↔ Söğütlüçeşme</td>
+<td>14</td>
+<td>57 dk</td>
+<td>4 dk</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Tasarımın bilinçli özellikleri:</strong>
+- <strong>16 aktarma durağı</strong> (Yenikapı 3 hatlı, Topkapı/Zeytinburnu/Eminönü 3 hatlı...) → zengin aktarma kararları.
+- <strong>Paralel koridor:</strong> M2 ve 34, Mecidiyeköy–Gayrettepe arasında aynı segmenti paylaşır → paralel kenar testi.
+- <strong>Çok modlu ulaşım:</strong> raylı + karayolu + deniz → yoğunluk hassasiyeti moda göre değişir (metrobüs 0.35, raylı 0.05, vapur 0.10, füniküler 0).
+- <strong>Köprü alternatifi:</strong> Boğazı hem Marmaray (tünel) hem 34 (köprü) hem vapur geçer → kapatma ve yoğunluk senaryoları dramatik.
+- <strong>İki havalimanı</strong> → uzun mesafe demo sorguları.</p>
+<p><strong>Elle hesaplanmış örnek (altın test adayı):</strong> <code>Levent → Kadıköy</code>
+- <em>Statik, en hızlı:</em> M2 Levent→Gayrettepe (2) + aktarma (5) + 34 Gayrettepe→Söğütlüçeşme (15) + aktarma (5) + B1 →Ayrılık Çeşmesi (3) + aktarma (5) + M4 →Kadıköy (3) = <strong>38 dk, 3 aktarma</strong>.
+- <em>Aynı sorgu, 08:00 yoğunluk profili:</em> 34 segmentleri ×1.7 → o rota 48.5 dk'ya çıkar; kazanan M2→Yenikapı (16) + B1→Ayrılık Çeşmesi (11) + M4 (3) + 2 aktarma (10) = <strong>40 dk, 2 aktarma</strong>. <em>(GUI mockup'ındaki kart budur.)</em>
+- <em>En az aktarma:</em> 2 aktarma (Marmaray zinciri). <em>En az durak:</em> 34 zinciri, 6 durak.</p>
+<p>Aynı sorgunun saate/moda göre kazananının değişmesi, sunumun en güçlü anı olacak.</p>
+<hr />
+<h2 id="5-veri-yaplar-kutuphanesi-srcds">5. Veri Yapıları Kütüphanesi (<code>src/ds/</code>)</h2>
+<p>Tamamı şablon (template), başlık-only, elle yazılmış. Her birinin <strong>gerçek kullanım yeri</strong> vardır:</p>
+<h3 id="51-avl-agac-avl_treehpp">5.1 AVL Ağacı — <code>avl_tree.hpp</code></h3>
+<ul>
+<li><strong>Görev:</strong> Durak isim indeksi. Anahtar = Türkçe-katlamalı isim (<code>İ/ı→i, ş→s, ğ→g, ç→c, ö→o, ü→u</code> + küçük harf), değer = durak id.</li>
+<li><strong>API:</strong> <code>insert, remove, find, in_order, range(a,b), size, height</code>.</li>
+<li><strong>Detay:</strong> LL/RR/LR/RL rotasyonları; her düğümde yükseklik; silmede iki çocuk → in-order successor. <code>range</code> budanmış in-order gezinme ile O(log n + k).</li>
+<li><strong>Kullanım:</strong> alfabetik durak listesi, "A–M arası duraklar", isimle arama, yüklemede benzersizlik denetimi.</li>
+<li><strong>Karmaşıklık:</strong> insert/find/remove O(log n), uzay O(n).</li>
+</ul>
+<h3 id="52-ikili-min-heap-min_heaphpp">5.2 İkili Min-Heap — <code>min_heap.hpp</code></h3>
+<ul>
+<li><strong>Görev:</strong> Dijkstra'nın öncelik kuyruğu + heapsort'un motoru.</li>
+<li><strong>API:</strong> <code>push, pop, peek, build_heap (Floyd O(n)), size</code>.</li>
+<li><strong>Detay:</strong> dizi tabanlı; sift-up/sift-down. <strong>Tembel silme</strong> (lazy deletion): decrease-key yerine yeni kayıt eklenir, pop'ta <code>d &gt; dist[u]</code> ise atılır — elde yazımı sade, asimptotik aynı.</li>
+<li><strong>Karmaşıklık:</strong> push/pop O(log m), peek O(1), build O(m).</li>
+</ul>
+<h3 id="53-kuyruk-queuehpp-halka-tampon">5.3 Kuyruk — <code>queue.hpp</code> (halka tampon)</h3>
+<ul>
+<li><strong>Görev:</strong> BFS cephesi (hat grafı + durak grafı) ve <strong>BatchProcessor FIFO görev kuyruğu</strong>.</li>
+<li><strong>API:</strong> <code>enqueue, dequeue, front, size, empty</code>; kapasite dolunca ×2 büyür.</li>
+<li><strong>Karmaşıklık:</strong> enqueue/dequeue O(1) amortized.</li>
+</ul>
+<h3 id="54-stack-stackhpp">5.4 Stack — <code>stack.hpp</code></h3>
+<ul>
+<li><strong>Görev:</strong> <code>NetworkEditor</code>'da <strong>undo/redo</strong> (iki ayrı stack) + rota geri kurulumunda parent zincirini ters çevirme.</li>
+<li><strong>API:</strong> <code>push, pop, top, size</code>; dinamik dizi tabanlı.</li>
+<li><strong>Karmaşıklık:</strong> push/pop O(1) amortized.</li>
+</ul>
+<h3 id="55-dinamik-dizi-dynamic_arrayhpp">5.5 Dinamik Dizi — <code>dynamic_array.hpp</code></h3>
+<ul>
+<li><strong>Görev:</strong> çekirdeğin her yerinde container (adjacency list, sefer dizileri, sonuç listeleri). <code>operator[], push_back, size, reserve</code>; ×2 büyüme.</li>
+<li><strong>Karmaşıklık:</strong> erişim O(1), push_back amortized O(1).</li>
+</ul>
+<h3 id="56-hash-tablosu-hash_maphpp">5.6 Hash Tablosu — <code>hash_map.hpp</code></h3>
+<ul>
+<li><strong>Görev:</strong> katlamalı isim → id <strong>O(1)</strong> tam eşleşme (AVL'nin sıralı yeteneklerine ek hızlı yol); hat id → hat indeksi.</li>
+<li><strong>Detay:</strong> ayrı zincirleme (separate chaining), yük faktörü 0.75, ×2 rehash; FNV-1a hash.</li>
+<li><strong>Karmaşıklık:</strong> ortalama O(1), en kötü O(n).</li>
+</ul>
+<h3 id="57-trie-triehpp-v11-planl-genisleme">5.7 Trie — <code>trie.hpp</code> <em>(v1.1, planlı genişleme)</em></h3>
+<ul>
+<li><strong>Görev:</strong> GUI arama kutusu ve CLI'da <strong>yazarken öneri</strong> ("mec" → Mecidiyeköy). Düğüm başına çocuk dizisi + terminal bayrağı + kullanım sayacı; prefix altında en popüler k öneri min-heap ile.</li>
+<li><strong>Karmaşıklık:</strong> ekleme/arama O(L), öneri O(L + k log k).</li>
+</ul>
+<h3 id="58-sralamalar-sortinghpp">5.8 Sıralamalar — <code>sorting.hpp</code></h3>
+<table>
+<thead>
+<tr>
+<th>Algoritma</th>
+<th>Gerçek kullanım</th>
+<th>Not</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Quicksort</strong></td>
+<td>alternatif rotaları maliyete göre, toplu sonuçları süreye göre sıralama</td>
+<td>median-of-three pivot + küçük dizide insertion cutoff → en kötü durum pratikte bastırılır</td>
+</tr>
+<tr>
+<td><strong>Mergesort (kararlı)</strong></td>
+<td>durakları (ilçe, isim), hatları (tür, isim) sıralı listeleme</td>
+<td>eşit anahtarlarda yükleme sırası korunur — kararlılık burada <strong>gerekli</strong></td>
+</tr>
+<tr>
+<td><strong>Heapsort</strong></td>
+<td>üçüncü algoritma + benchmark karşılaştırması + "en yoğun N segment" raporu</td>
+<td>MinHeap'in sift-down'ı yeniden kullanılır, yerinde O(1) ek uzay</td>
+</tr>
+</tbody>
+</table>
+<h3 id="59-binary-search-binary_searchhpp">5.9 Binary Search — <code>binary_search.hpp</code></h3>
+<ul>
+<li><strong>Gerçek kullanım 1 — sonraki sefer:</strong> hatın sıralı sefer dizisinde <code>lower_bound(t)</code> → "08:15'ten sonra ilk M2 seferi". Tam eşleşme, aralık, servis sonu sonrası (→ ertesi gün ilk sefer) kenar durumları test edilir.</li>
+<li><strong>Gerçek kullanım 2:</strong> sıralı id dizisinde durak konumu bulma (indekslemenin doğrulanması) ve sıralı skor listesinde konum sorgusu.</li>
+</ul>
+<hr />
+<h2 id="6-algoritmalar-srcalgo">6. Algoritmalar (<code>src/algo/</code>)</h2>
+<h3 id="61-dijkstra-en-hzl-rota-durum-grafnda">6.1 Dijkstra — en hızlı rota (durum grafında)</h3>
+<pre><code>dijkstra(G, kaynak_durumlar, hedef_durak, maliyet_fonksiyonu):
+  dist[] ← ∞ ; parent[] ← yok
+  H ← MinHeap()                          # (maliyet, düğüm)
+  her kaynak durum s için: dist[s] ← 0 ; H.push((0, s))
+  while H boş değil:
+    (d, u) ← H.pop()
+    if d &gt; dist[u]: continue             # bayat kayıt (tembel silme)
+    if durak(u) = hedef: break           # erken çıkış
+    her kenar e = (u → v):
+      if e.closed: continue              # kapalı segmentler atlanır
+      w ← maliyet_fonksiyonu(e)          # süre | ağırlıklı | (aktarma, süre)
+      if dist[u] + w &lt; dist[v]:
+        dist[v] ← dist[u] + w ; parent[v] ← (u, e)
+        H.push((dist[v], v))
+  rota ← parent zincirini Stack ile ters çevir; sürüş/aktarma bacaklarına böl
+</code></pre>
+<ul>
+<li><strong>Karmaşıklık:</strong> O((V+E) log V) — V=66, E=162 demo ağda; sentetik 20k düğümde de hedef &lt;50 ms.</li>
+<li><strong>Maliyet fonksiyonu soyutlaması</strong> tek kod tabanından üç mod üretir: <code>fast</code> (efektif süre), <code>balanced/comfort</code> (ağırlıklı), <code>lexicographic</code> (aktarma, süre).</li>
+</ul>
+<h3 id="62-bfs-en-az-aktarma-hat-grafnda-en-az-durak-durak-grafnda">6.2 BFS — en az aktarma (hat grafında) + en az durak (durak grafında)</h3>
+<ul>
+<li>Hat grafı: çok kaynaklı BFS (kaynak durağı içeren tüm hatlar) → hedef hatlara en kısa zincir. <strong>Queue</strong> burada.</li>
+<li>Zincir → beton güzergâh: ardışık hatların ortak durakları arasından, hat içi <strong>prefix-sum</strong> ile O(1) süre hesabı yapıp en iyi transfer durağı seçilir.</li>
+<li>Durak grafında sıradan BFS = <strong>en az durak</strong> modu (üçüncü bir sorgu tipi, bedavaya gelir).</li>
+<li><strong>Karmaşıklık:</strong> O(V+E).</li>
+</ul>
+<h3 id="63-cok-kriterli-maliyet">6.3 Çok kriterli maliyet</h3>
+<pre><code>cost(e) = α · efektif_süre(e) + β · [e aktarma kenarı mı] + γ · yoğunluk_puanı(e)
+efektif_süre = taban_süre × (1 + mod_hassasiyeti × c)      # c ∈ {0,1,2,3}
+</code></pre>
+<table>
+<thead>
+<tr>
+<th>Profil</th>
+<th>α (süre)</th>
+<th>β (aktarma, dk eşdeğeri)</th>
+<th>γ (yoğunluk)</th>
+<th>Davranış</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>fast</code></td>
+<td>1</td>
+<td>0</td>
+<td>0</td>
+<td>salt süre (yoğunluk efektif süreye zaten girer)</td>
+</tr>
+<tr>
+<td><code>balanced</code></td>
+<td>1</td>
+<td>8</td>
+<td>6</td>
+<td>dengeli</td>
+</tr>
+<tr>
+<td><code>comfort</code></td>
+<td>1</td>
+<td>10</td>
+<td>15</td>
+<td>aktarmadan ve kalabalıktan kaçar</td>
+</tr>
+<tr>
+<td><code>fewest_transfers</code></td>
+<td>—</td>
+<td>—</td>
+<td>—</td>
+<td>BFS ile <strong>tam</strong> minimum (ağırlık değil)</td>
+</tr>
+</tbody>
+</table>
+<p>Tüm katsayılar ≥ 0 olduğundan Dijkstra doğruluğu bozulmaz; GUI'da kaydırıcılarla canlı ayarlanır. <em>(Pareto sınırı üretimi kapsam dışı — "gelecek çalışma" olarak rapora yazılır.)</em></p>
+<h3 id="64-alternatif-rotalar-top-3">6.4 Alternatif rotalar (top-3)</h3>
+<ol>
+<li>En iyi rotayı bul. 2. Rota üzerindeki sürüş kenarlarının maliyetini <strong>yalnızca alternatif üretimi için</strong> ×1.6 cezalandır. 3. Tekrar çalıştır; durak dizisi aynıysa ele, değilse listeye ekle. 4. 3 farklı rota veya deneme bütçesi dolana dek sürdür; sonuçları quicksort ile sırala.
+- "Rota 1: 40 dk/2 aktarma · Rota 2: 48.5 dk/3 aktarma (köprü) · Rota 3: 50 dk/3 aktarma (vapur)" gibi sunumluk çıktı.</li>
+</ol>
+<h3 id="65-sefer-saatli-mod-zaman-bagml-binary-search">6.5 Sefer saatli mod (zaman-bağımlı, binary search)</h3>
+<ul>
+<li>Sefer dizileri <code>service.start..end</code> aralığında <code>headway</code> adımla üretilir (örn. M2: 06:00, 06:06, ... 24:00 → 181 kayıt, sıralı).</li>
+<li>Kural: <strong>ilk biniş ve her aktarma</strong> için <code>lower_bound(varış_saati)</code> ile sonraki sefer beklenir; <strong>aynı hatta devam</strong> beklemez (araçta kalınır).</li>
+<li>Bekleme süresi rotaya eklenir; FIFO özelliği (beklemek serbest) sayesinde zaman-bağımlı Dijkstra doğrudur.</li>
+<li>Basitleştirmeler (rapora yazılır): kapasite sonsuz, duruş süresi 0, seferler simetrik çift yön.</li>
+</ul>
+<h3 id="66-yogunluk-ve-kapatma">6.6 Yoğunluk ve kapatma</h3>
+<ul>
+<li><code>CongestionManager</code>: saat → hat bazlı <code>c</code> (config'teki saat profili; metrobüs 07–09 ve 17–20'de 2, diğer saatler 0–1; raylı varsayılan 0). Elle override: hat veya segment düzeyinde.</li>
+<li><code>NetworkEditor.close_segment(hat, A, B)</code>: iki yönlü kenar bayrağı <code>closed=true</code> → algoritmalar kenarı görmez; graf yeniden kurulmaz. Kapatma sonrası tüm bileşenler bağlantılı mı diye BFS ile kontrol edilir; kopuş varsa kullanıcı uyarılır ("Bu kapatma Gebze'yi erişilemez yapar" gibi).</li>
+</ul>
+<hr />
+<h2 id="7-dinamik-duzenleme-undoredo-command-deseni">7. Dinamik Düzenleme + Undo/Redo (Command deseni)</h2>
+<pre><code>Command (soyut)
+ ├─ CloseSegment(hat, A, B)      # eski bayrak saklanır
+ ├─ ReopenSegment(hat, A, B)
+ └─ SetCongestion(hedef, değer)  # eski değer saklanır
+
+apply(cmd):  cmd.execute() ; undoStack.push(cmd) ; redoStack.clear()
+undo():      cmd = undoStack.pop() ; cmd.revert() ; redoStack.push(cmd)
+redo():      cmd = redoStack.pop() ; cmd.execute() ; undoStack.push(cmd)
+</code></pre>
+<ul>
+<li>Her komut <strong>önceki durumu</strong> saklar → geri alma O(1). Yeni düzenleme redo geçmişini siler (standart davranış).</li>
+<li>CLI: <code>undo</code> / <code>redo</code> komutları; GUI: butonlar + <strong>Ctrl+Z / Ctrl+Y</strong>.</li>
+<li>Demo senaryosu: "Şirinevler–Zeytinburnu'nu kapat → rota değişti → Ctrl+Z → eski rota geri geldi."</li>
+</ul>
+<h2 id="8-toplu-sorgu-kuyrugu-queuenun-ikinci-gercek-senaryosu">8. Toplu Sorgu Kuyruğu (Queue'nun ikinci gerçek senaryosu)</h2>
+<p><code>data/requests.json</code> içindeki sorgular <strong>FIFO kuyruğa</strong> alınır, sırayla çözülür, <code>results.json</code>'a yazılır. GUI'da ilerleme çubuğu ("3/4 tamam"), CLI'da özet tablo. Sorgu hataları (bilinmeyen durak, yol yok) kuyruğu durdurmaz; sonuçta <code>status</code> alanıyla raporlanır.</p>
+<hr />
+<h2 id="9-dosya-formatlar">9. Dosya Formatları</h2>
+<p><strong><code>stops.csv</code></strong> (hazır):</p>
+<pre><code class="language-csv">id,name,district,x,y
+4,Levent,Beşiktaş,580,210
+5,Gayrettepe,Beşiktaş,580,264
+</code></pre>
+<p><strong><code>lines.json</code></strong> (hazır) — segment süreleri durak sırasıyla hizalı:</p>
+<pre><code class="language-json">{ &quot;id&quot;: &quot;M2&quot;, &quot;name&quot;: &quot;M2 Hacıosman–Yenikapı&quot;, &quot;mode&quot;: &quot;metro&quot;,
+  &quot;color&quot;: &quot;#00A94F&quot;, &quot;headway_min&quot;: 6,
+  &quot;service&quot;: {&quot;start&quot;: &quot;06:00&quot;, &quot;end&quot;: &quot;24:00&quot;},
+  &quot;congestion_sensitivity&quot;: 0.05,
+  &quot;stops&quot;: [1,2,3,4,5,6,7,8,9,10,11],
+  &quot;segment_times&quot;: [3,2,3,2,2,2,2,3,3,2] }
+</code></pre>
+<p><strong><code>config.json</code></strong> (hazır): aktarma yürüme süresi, profil katsayıları, alternatif sayısı/cezası, saat-yoğunluk profilleri.</p>
+<p><strong><code>results.json</code></strong> (üretilecek):</p>
+<pre><code class="language-json">{ &quot;query&quot;: {&quot;from&quot;:&quot;Levent&quot;,&quot;to&quot;:&quot;Kadıköy&quot;,&quot;mode&quot;:&quot;fast&quot;,&quot;depart&quot;:&quot;08:00&quot;},
+  &quot;status&quot;: &quot;OK&quot;, &quot;total_min&quot;: 40.0, &quot;transfers&quot;: 2, &quot;stops&quot;: 12,
+  &quot;legs&quot;: [
+    {&quot;line&quot;:&quot;M2&quot;,&quot;from&quot;:&quot;Levent&quot;,&quot;to&quot;:&quot;Yenikapı&quot;,&quot;min&quot;:16,&quot;wait_min&quot;:2},
+    {&quot;transfer_at&quot;:&quot;Yenikapı&quot;,&quot;walk_min&quot;:5},
+    {&quot;line&quot;:&quot;B1&quot;,&quot;from&quot;:&quot;Yenikapı&quot;,&quot;to&quot;:&quot;Ayrılık Çeşmesi&quot;,&quot;min&quot;:11,&quot;wait_min&quot;:4},
+    {&quot;transfer_at&quot;:&quot;Ayrılık Çeşmesi&quot;,&quot;walk_min&quot;:5},
+    {&quot;line&quot;:&quot;M4&quot;,&quot;from&quot;:&quot;Ayrılık Çeşmesi&quot;,&quot;to&quot;:&quot;Kadıköy&quot;,&quot;min&quot;:3,&quot;wait_min&quot;:3} ] }
+</code></pre>
+<p><strong>Doğrulama kuralları (yükleyici):</strong> benzersiz id/isim; hat durakları mevcut; <code>len(segment_times) == len(stops)-1</code>; süreler &gt; 0; headway &gt; 0; servis penceresi geçerli; ardışık aynı durak yasak; ağırlıklar ≥ 0; bağlantılılık uyarısı (BFS bileşen analizi). Hatalar Türkçe ve alan/satır bağlamlı: <code>"lines.json → M2: segment_times 10 değil 11 eleman olmalı"</code>.</p>
+<hr />
+<h2 id="10-cli-tasarm">10. CLI Tasarımı</h2>
+<p>Türkçe menü + ANSI renk (hat renklerine en yakın terminal rengi), ayrıca betik modu:</p>
+<pre><code>$ rotaist-cli --data data/ --from &quot;Levent&quot; --to &quot;Kadıköy&quot; --mode fast --depart 08:00 --json out.json
+</code></pre>
+<p><strong>Etkileşimli örnek (08:00, hızlı mod):</strong></p>
+<pre><code>╔══════════════════════════════════════════════╗
+║   RotaİST v1.0 — Kent İçi Rota Planlayıcı    ║
+╚══════════════════════════════════════════════╝
+ 1) Rota bul           5) Ağ düzenleme (kapat/aç · yoğunluk · undo/redo)
+ 2) Durak ara/listele  6) Toplu sorgu (requests.json → results.json)
+ 3) Hat bilgisi        7) Dışa aktar (JSON/CSV)
+ 4) Sefer sorgula      8) Performans testi
+                       0) Çıkış
+Seçim: 1   Nereden: Levent   Nereye: Kadıköy   Mod: [1] Hızlı   Saat: 08:00
+
+ ● Levent ──[M2]── 7 durak · 16 dk ──► Yenikapı      (bekleme 2 dk)
+ ⇄ aktarma · 5 dk yürüme
+ ● Yenikapı ──[B1]── 3 durak · 11 dk ──► Ayrılık Çeşmesi (bekleme 4 dk)
+ ⇄ aktarma · 5 dk yürüme
+ ● Ayrılık Çeşmesi ──[M4]── 1 durak · 3 dk ──► Kadıköy
+ ─────────────────────────────────────────────────────────────
+ TOPLAM 40 dk · 2 aktarma · 12 durak
+ Alternatifler: [2] 48.5 dk / 3 aktarma (34·köprü)   [3] 50 dk / 3 aktarma (vapur)
+</code></pre>
+<p>Diğer ekranlar: durak arama (AVL/Trie önerileri), hat bilgisi (durak listesi + uçtan uca süre + sefer sıklığı), sefer sorgusu ("08:15 sonrası ilk M2: 08:18" — binary search), düzenleme menüsü, performans tablosu.</p>
+<h2 id="11-gui-tasarm-sfml-dear-imgui">11. GUI Tasarımı (SFML + Dear ImGui)</h2>
+<figure><svg role="img" aria-label="GUI hedef tasarım" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 800" font-family="Segoe UI, Arial, sans-serif">
+<rect width="1280" height="800" fill="#0F141B"/>
+<!-- Başlık çubuğu -->
+<rect width="1280" height="36" fill="#10161E"/>
+<circle cx="20" cy="18" r="5.5" fill="#EF4444"/><circle cx="40" cy="18" r="5.5" fill="#F59E0B"/><circle cx="60" cy="18" r="5.5" fill="#22C55E"/>
+<text x="640" y="23" font-size="12.5" fill="#D1D5DB" text-anchor="middle" font-weight="600">RotaİST — Kent İçi Rota ve Hat Planlayıcı</text>
+<text x="1216" y="23" font-size="12" fill="#6B7280">—  ▢  ✕</text>
+
+<defs><clipPath id="mapclip"><rect x="0" y="36" width="830" height="704"/></clipPath></defs>
+<!-- HARİTA ALANI -->
+<rect x="0" y="36" width="830" height="704" fill="#F6F8FA"/>
+<g clip-path="url(#mapclip)">
+<path d="M0,622 C200,606 420,632 620,618 C720,612 780,624 830,616 L830,740 L0,740 Z" fill="#D6E6F2"/>
+<path d="M511,30 C500,150 527,280 508,400 C498,480 512,540 506,630" stroke="#D6E6F2" stroke-width="42" fill="none" stroke-linecap="round"/>
+<path d="M505,470 C462,468 420,458 368,478" stroke="#D6E6F2" stroke-width="15" fill="none" stroke-linecap="round"/>
+<!-- hatlar -->
+<polyline points="26,487 53,480 79,473 106,466 129,460 124,522 166,483 197,466 218,417 277,368 383,330 383,284 562,386 606,560" fill="none" stroke="#E67E22" stroke-width="6" stroke-linecap="round" stroke-linejoin="round" opacity="0.9"/>
+<polyline points="298,560 271,529 235,499 197,466 157,492 124,522 84,556 38,587" fill="none" stroke="#E4002B" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="383,111 383,152 383,193 383,238 383,284 383,330 383,376 383,422 367,473 335,516 298,560" fill="none" stroke="#00A94F" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="71,432 124,522 197,466 271,529 298,519 330,534 364,548 400,531 428,509 436,478 454,448 473,420" fill="none" stroke="#0057A8" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="84,556 298,560 428,509 552,458 572,519 606,560 665,585 746,578" fill="none" stroke="#00B5AD" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="540,568 572,519 612,526 655,529 665,585 711,556 758,505" fill="none" stroke="#E84393" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round"/>
+<line x1="383" y1="422" x2="473" y2="420" stroke="#8E44AD" stroke-width="3.6" stroke-linecap="round"/>
+<line x1="436" y1="478" x2="540" y2="568" stroke="#14508C" stroke-width="2.6" stroke-dasharray="6,5"/>
+<line x1="436" y1="478" x2="552" y2="458" stroke="#4A90D9" stroke-width="2.6" stroke-dasharray="6,5"/>
+<!-- kapalı segment -->
+<line x1="129" y1="460" x2="124" y2="522" stroke="#DC2626" stroke-width="6" stroke-dasharray="6,5" stroke-linecap="round"/>
+<circle cx="126" cy="491" r="9" fill="#DC2626"/><text x="126" y="495" font-size="10" fill="#fff" text-anchor="middle" font-weight="700">✕</text>
+<!-- vurgulu rota -->
+<polyline points="383,238 383,284 383,330 383,376 383,422 367,473 335,516 298,560 428,509 552,458 572,519 540,568" fill="none" stroke="#F59E0B" stroke-width="11" stroke-linecap="round" stroke-linejoin="round" opacity="0.45"/>
+<polyline points="383,238 383,284 383,330 383,376 383,422 367,473 335,516 298,560 428,509 552,458 572,519 540,568" fill="none" stroke="#F59E0B" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="12,7"/>
+<!-- duraklar -->
+<g fill="#FFFFFF" stroke="#4B5563" stroke-width="1.3">
+<circle cx="383" cy="111" r="3"/><circle cx="383" cy="152" r="3"/><circle cx="383" cy="193" r="3"/><circle cx="383" cy="376" r="3"/><circle cx="367" cy="473" r="3"/><circle cx="335" cy="516" r="3"/><circle cx="271" cy="529" r="3"/><circle cx="235" cy="499" r="3"/><circle cx="157" cy="492" r="3"/><circle cx="38" cy="587" r="3"/><circle cx="71" cy="432" r="3"/><circle cx="298" cy="519" r="3"/><circle cx="330" cy="534" r="3"/><circle cx="364" cy="548" r="3"/><circle cx="400" cy="531" r="3"/><circle cx="454" cy="448" r="3"/><circle cx="665" cy="585" r="3"/><circle cx="746" cy="578" r="3"/><circle cx="612" cy="526" r="3"/><circle cx="655" cy="529" r="3"/><circle cx="711" cy="556" r="3"/><circle cx="758" cy="505" r="3"/><circle cx="26" cy="487" r="3"/><circle cx="53" cy="480" r="3"/><circle cx="79" cy="473" r="3"/><circle cx="106" cy="466" r="3"/><circle cx="166" cy="483" r="3"/><circle cx="218" cy="417" r="3"/><circle cx="277" cy="368" r="3"/><circle cx="562" cy="386" r="3"/>
+</g>
+<g fill="#FFFFFF" stroke="#111827" stroke-width="1.8">
+<circle cx="383" cy="284" r="4.5"/><circle cx="383" cy="330" r="4.5"/><circle cx="383" cy="422" r="4.5"/><circle cx="298" cy="560" r="4.5"/><circle cx="428" cy="509" r="4.5"/><circle cx="436" cy="478" r="4.5"/><circle cx="473" cy="420" r="4.5"/><circle cx="552" cy="458" r="4.5"/><circle cx="572" cy="519" r="4.5"/><circle cx="606" cy="560" r="4.5"/><circle cx="197" cy="466" r="4.5"/><circle cx="124" cy="522" r="4.5"/><circle cx="84" cy="556" r="4.5"/><circle cx="129" cy="460" r="4.5"/>
+</g>
+<!-- başlangıç / varış -->
+<circle cx="383" cy="238" r="8" fill="#22C55E" stroke="#fff" stroke-width="2.5"/>
+<circle cx="540" cy="568" r="8" fill="#EF4444" stroke="#fff" stroke-width="2.5"/>
+<rect x="398" y="222" width="128" height="22" rx="11" fill="#111827"/><text x="462" y="237" font-size="10.5" fill="#fff" text-anchor="middle">Başlangıç · Levent</text>
+<rect x="415" y="584" width="122" height="22" rx="11" fill="#111827"/><text x="476" y="599" font-size="10.5" fill="#fff" text-anchor="middle">Varış · Kadıköy</text>
+<!-- harita etiketleri -->
+<g font-size="9.5" fill="#374151">
+<text x="375" y="115" text-anchor="end">Hacıosman</text>
+<text x="375" y="288" text-anchor="end">Gayrettepe</text>
+<text x="375" y="334" text-anchor="end">Mecidiyeköy</text>
+<text x="375" y="426" text-anchor="end">Taksim</text>
+<text x="298" y="578" text-anchor="middle">Yenikapı</text>
+<text x="436" y="506">Sirkeci</text>
+<text x="428" y="472" text-anchor="end">Eminönü</text>
+<text x="466" y="412" text-anchor="end">Kabataş</text>
+<text x="560" y="452">Üsküdar</text>
+<text x="580" y="516">Ayrılık Çeşmesi</text>
+<text x="612" y="576">Söğütlüçeşme</text>
+<text x="570" y="380">Altunizade</text>
+<text x="197" y="456" text-anchor="middle">Topkapı</text>
+<text x="116" y="540" text-anchor="end">Zeytinburnu</text>
+<text x="26" y="478">Avcılar</text>
+<text x="122" y="450" text-anchor="end">Şirinevler</text>
+</g>
+<!-- harita üstü kontroller -->
+<rect x="12" y="48" width="180" height="26" rx="13" fill="#111827" opacity="0.85"/>
+<text x="102" y="65" font-size="10.5" fill="#F9FAFB" text-anchor="middle">Demo Ağı · 46 durak · 9 hat</text>
+<g font-size="14" fill="#374151" text-anchor="middle">
+<rect x="742" y="48" width="26" height="26" rx="6" fill="#FFFFFF" stroke="#D1D5DB"/><text x="755" y="66">+</text>
+<rect x="772" y="48" width="26" height="26" rx="6" fill="#FFFFFF" stroke="#D1D5DB"/><text x="785" y="66">−</text>
+<rect x="802" y="48" width="26" height="26" rx="6" fill="#FFFFFF" stroke="#D1D5DB"/><text x="815" y="66" font-size="11">⌂</text>
+</g>
+<g font-size="9.5" fill="#374151">
+<rect x="12" y="688" width="252" height="30" rx="8" fill="#FFFFFF" stroke="#E5E7EB"/>
+<circle cx="28" cy="703" r="4" fill="#00A94F"/><text x="36" y="706">M2</text>
+<circle cx="70" cy="703" r="4" fill="#00B5AD"/><text x="78" y="706">B1</text>
+<circle cx="112" cy="703" r="4" fill="#E84393"/><text x="120" y="706">M4</text>
+<circle cx="154" cy="703" r="4" fill="#E67E22"/><text x="162" y="706">34</text>
+<line x1="192" y1="703" x2="208" y2="703" stroke="#F59E0B" stroke-width="3.5" stroke-dasharray="6,4"/><text x="214" y="706">rota</text>
+</g>
+
+</g>
+<!-- SAĞ PANEL -->
+<rect x="830" y="36" width="450" height="704" fill="#141B24"/>
+<text x="850" y="72" font-size="16" font-weight="700" fill="#F9FAFB">Rota Planla</text>
+<text x="1244" y="72" font-size="13" fill="#6B7280">⚙</text>
+<text x="850" y="100" font-size="10" fill="#8B98A9">NEREDEN</text>
+<rect x="850" y="106" width="410" height="36" rx="8" fill="#0D1319" stroke="#2A3646"/>
+<text x="864" y="129" font-size="13" fill="#E5E7EB">Levent</text><text x="1240" y="129" font-size="11" fill="#6B7280">▾</text>
+<text x="850" y="164" font-size="10" fill="#8B98A9">NEREYE</text>
+<rect x="850" y="170" width="410" height="36" rx="8" fill="#0D1319" stroke="#2A3646"/>
+<text x="864" y="193" font-size="13" fill="#E5E7EB">Kadıköy</text><text x="1240" y="193" font-size="11" fill="#6B7280">▾</text>
+<!-- mod çipleri -->
+<g font-size="11.5" text-anchor="middle">
+<rect x="850" y="226" width="97" height="30" rx="15" fill="#F59E0B"/><text x="898" y="245" fill="#111827" font-weight="700">Hızlı</text>
+<rect x="955" y="226" width="97" height="30" rx="15" fill="#0D1319" stroke="#2A3646"/><text x="1003" y="245" fill="#9CA3AF">Az Aktarma</text>
+<rect x="1060" y="226" width="97" height="30" rx="15" fill="#0D1319" stroke="#2A3646"/><text x="1108" y="245" fill="#9CA3AF">Dengeli</text>
+<rect x="1165" y="226" width="97" height="30" rx="15" fill="#0D1319" stroke="#2A3646"/><text x="1213" y="245" fill="#9CA3AF">Konfor</text>
+</g>
+<!-- kaydırıcılar -->
+<g font-size="10.5" fill="#8B98A9">
+<text x="850" y="286">Süre ağırlığı</text><text x="1260" y="286" text-anchor="end" fill="#E5E7EB">1.0</text>
+<rect x="850" y="294" width="410" height="4" rx="2" fill="#2A3646"/><rect x="850" y="294" width="165" height="4" rx="2" fill="#F59E0B"/><circle cx="1015" cy="296" r="7" fill="#F59E0B"/>
+<text x="850" y="330">Aktarma cezası (dk)</text><text x="1260" y="330" text-anchor="end" fill="#E5E7EB">8</text>
+<rect x="850" y="338" width="410" height="4" rx="2" fill="#2A3646"/><rect x="850" y="338" width="200" height="4" rx="2" fill="#F59E0B"/><circle cx="1050" cy="340" r="7" fill="#F59E0B"/>
+<text x="850" y="374">Yoğunluk ağırlığı</text><text x="1260" y="374" text-anchor="end" fill="#E5E7EB">6</text>
+<rect x="850" y="382" width="410" height="4" rx="2" fill="#2A3646"/><rect x="850" y="382" width="140" height="4" rx="2" fill="#F59E0B"/><circle cx="990" cy="384" r="7" fill="#F59E0B"/>
+</g>
+<rect x="850" y="412" width="410" height="42" rx="10" fill="#F59E0B"/>
+<text x="1055" y="439" font-size="15" font-weight="700" fill="#111827" text-anchor="middle">Rota Bul</text>
+<!-- sonuç kartı -->
+<rect x="850" y="470" width="410" height="84" rx="10" fill="#0D1319" stroke="#2A3646"/>
+<text x="866" y="512" font-size="26" font-weight="700" fill="#F59E0B">40 dk</text>
+<text x="1244" y="508" font-size="13" fill="#E5E7EB" text-anchor="end" font-weight="600">2 aktarma</text>
+<text x="866" y="536" font-size="10.5" fill="#8B98A9">12 durak · 08:00 hareket · yoğunluk profili açık</text>
+<!-- alternatif sekmeleri -->
+<g font-size="11" text-anchor="middle">
+<rect x="850" y="566" width="66" height="24" rx="6" fill="#1F2937"/><text x="883" y="582" fill="#F59E0B" font-weight="700">Rota 1</text>
+<rect x="924" y="566" width="66" height="24" rx="6" fill="#0D1319" stroke="#2A3646"/><text x="957" y="582" fill="#9CA3AF">Rota 2</text>
+<rect x="998" y="566" width="66" height="24" rx="6" fill="#0D1319" stroke="#2A3646"/><text x="1031" y="582" fill="#9CA3AF">Rota 3</text>
+</g>
+<!-- güzergah -->
+<g font-size="11" fill="#D1D5DB">
+<rect x="850" y="606" width="34" height="20" rx="5" fill="#00A94F"/><text x="867" y="620" font-size="10" font-weight="700" fill="#fff" text-anchor="middle">M2</text>
+<text x="894" y="620">Levent → Yenikapı</text><text x="1244" y="620" text-anchor="end" fill="#9CA3AF">16 dk</text>
+<text x="862" y="646" fill="#6B7280">⇄</text><text x="894" y="646" fill="#8B98A9" font-style="italic">Aktarma · 5 dk yürüme</text>
+<rect x="850" y="658" width="34" height="20" rx="5" fill="#00B5AD"/><text x="867" y="672" font-size="10" font-weight="700" fill="#fff" text-anchor="middle">B1</text>
+<text x="894" y="672">Yenikapı → Ayrılık Çeşmesi</text><text x="1244" y="672" text-anchor="end" fill="#9CA3AF">11 dk</text>
+<text x="862" y="698" fill="#6B7280">⇄</text><text x="894" y="698" fill="#8B98A9" font-style="italic">Aktarma · 5 dk yürüme</text>
+<rect x="850" y="710" width="34" height="20" rx="5" fill="#E84393"/><text x="867" y="724" font-size="10" font-weight="700" fill="#fff" text-anchor="middle">M4</text>
+<text x="894" y="724">Ayrılık Çeşmesi → Kadıköy</text><text x="1244" y="724" text-anchor="end" fill="#9CA3AF">3 dk</text>
+</g>
+
+<!-- ALT BAR -->
+<rect x="0" y="740" width="1280" height="60" fill="#10161E"/>
+<line x1="0" y1="740" x2="1280" y2="740" stroke="#2A3646"/>
+<text x="20" y="768" font-size="11" fill="#8B98A9">Saat</text>
+<rect x="60" y="762" width="200" height="4" rx="2" fill="#2A3646"/><rect x="60" y="762" width="22" height="4" rx="2" fill="#F59E0B"/><circle cx="82" cy="764" r="7" fill="#F59E0B"/>
+<text x="276" y="769" font-size="13" font-weight="700" fill="#F59E0B">08:00</text>
+<rect x="340" y="750" width="296" height="28" rx="14" fill="#3B1D1D" stroke="#B91C1C"/>
+<text x="488" y="768" font-size="10.5" fill="#FCA5A5" text-anchor="middle">✕ 34: Şirinevler–Zeytinburnu KAPALI</text>
+<rect x="652" y="750" width="180" height="28" rx="14" fill="#0D1319" stroke="#2A3646"/>
+<text x="742" y="768" font-size="10.5" fill="#9CA3AF" text-anchor="middle">Yoğunluk: saat profili ✓</text>
+<rect x="850" y="750" width="100" height="28" rx="8" fill="#0D1319" stroke="#2A3646"/>
+<text x="900" y="768" font-size="11" fill="#D1D5DB" text-anchor="middle">↶ Geri Al</text>
+<rect x="958" y="750" width="100" height="28" rx="8" fill="#0D1319" stroke="#2A3646"/>
+<text x="1008" y="768" font-size="11" fill="#D1D5DB" text-anchor="middle">İleri Al ↷</text>
+<text x="1090" y="762" font-size="10.5" fill="#9CA3AF">Toplu sorgu: 3/4 tamam</text>
+<rect x="1090" y="770" width="160" height="4" rx="2" fill="#2A3646"/><rect x="1090" y="770" width="120" height="4" rx="2" fill="#22C55E"/>
+</svg>
+<figcaption>GUI hedef tasarım</figcaption></figure>
+<p><strong>Neden SFML + ImGui?</strong> Tamamı C++ (tek dil kuralı bozulmaz), CMake FetchContent ile kurulur, 2D harita çizimi SFML'de doğal, ImGui ile modern koyu tema paneller hızlıca çıkar. Qt'ye göre kurulumu hafif; web tabanlı arayüze göre "tek dil" riski yok.</p>
+<table>
+<thead>
+<tr>
+<th>Bölge</th>
+<th>Özellikler</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Harita (sol)</td>
+<td>Şematik ağ, hat renkleri, aktarma durakları çift halka; <strong>zoom/pan</strong>; durağa tıkla → başlangıç (sol tık) / varış (sağ tık); hover tooltip (hatlar, ilçe)</td>
+</tr>
+<tr>
+<td>Rota vurgusu</td>
+<td>Kalın amber çizgi + <strong>akan kesik animasyonu</strong>; rotaya otomatik kadraj; başlangıç yeşil / varış kırmızı pin</td>
+</tr>
+<tr>
+<td>Sağ panel</td>
+<td>Nereden/Nereye (Trie otomatik tamamlama), 4 mod çipi, α/β/γ kaydırıcıları, "Rota Bul", sonuç kartı (dk · aktarma · durak), bacak bacak güzergâh, Rota 1/2/3 sekmeleri</td>
+</tr>
+<tr>
+<td>Düzenleme modu</td>
+<td>Segmente tıkla → kapat/aç (kırmızı kesik + ✕); sağ tık → yoğunluk kademesi; değişiklikte rota yeniden hesaplanır</td>
+</tr>
+<tr>
+<td>Alt bar</td>
+<td><strong>Saat kaydırıcısı 06:00–24:00</strong> (yoğunluk profili canlı), kapalı segment çipleri, <strong>Geri Al / İleri Al</strong> (Ctrl+Z/Y), toplu sorgu ilerlemesi</td>
+</tr>
+<tr>
+<td>Bildirimler</td>
+<td>Toast kuyruğu: "Segment kapatıldı — Ctrl+Z ile geri al", "Bu kapatma ağı ikiye bölüyor!"</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Doğrulama yöntemi:</strong> GUI burada (sandbox) Xvfb ile derlenip ekran görüntüleri alınarak doğrulanır; ekip kendi bilgisayarında çalıştırır (README'de Windows/Linux adımları). Çekirdek davranışı CLI testleriyle zaten garantili olduğundan GUI katmanı ince kalır.</p>
+<hr />
+<h2 id="12-hata-yonetimi-ve-kod-standartlar">12. Hata Yönetimi ve Kod Standartları</h2>
+<ul>
+<li><strong>İstisna politikası:</strong> I/O ve doğrulama hataları → Türkçe mesajlı <code>std::runtime_error</code> (dosya/alan bağlamlı). Sorgu sonuçları → <code>status</code> alanı (<code>OK, NO_PATH, UNKNOWN_STOP, SERVICE_ENDED, NETWORK_SPLIT</code>). GUI hataları toast olarak gösterir, uygulama çökmez.</li>
+<li>C++17, CMake ≥ 3.16, <code>-Wall -Wextra -Wpedantic</code>; testlerde ASan/UBSan.</li>
+<li>RAII: çıplak <code>new/delete</code> yok; sahiplik <code>std::unique_ptr</code> veya değer semantiği.</li>
+<li>Tanımlayıcılar İngilizce, <strong>yorumlar ve kullanıcı metinleri Türkçe</strong> — sunumda kodu savunmayı kolaylaştırır.</li>
+<li>clang-format dosyası repoda; her faz sonunda testler yeşil olmadan teslim yok.</li>
+</ul>
+<hr />
+<h2 id="13-karmasklk-analizi-tablosu-raporun-cekirdegi">13. Karmaşıklık Analizi Tablosu (raporun çekirdeği)</h2>
+<p>V = durum düğümü, E = durum kenarı, n = kayıt, m = heap elemanı, L = kelime uzunluğu, D = hat başına sefer sayısı.</p>
+<table>
+<thead>
+<tr>
+<th>Operasyon</th>
+<th>Zaman (ort.)</th>
+<th>Zaman (en kötü)</th>
+<th>Uzay</th>
+<th>Nerede</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>AVL insert / find / remove</td>
+<td>O(log n)</td>
+<td>O(log n)</td>
+<td>O(n)</td>
+<td>durak indeksi</td>
+</tr>
+<tr>
+<td>AVL in-order / range</td>
+<td>O(n) / O(log n + k)</td>
+<td>aynı</td>
+<td>O(1) ek</td>
+<td>listeleme</td>
+</tr>
+<tr>
+<td>HashMap insert / find</td>
+<td>O(1)</td>
+<td>O(n)</td>
+<td>O(n)</td>
+<td>isim→id hızlı yol</td>
+</tr>
+<tr>
+<td>MinHeap push / pop</td>
+<td>O(log m)</td>
+<td>O(log m)</td>
+<td>O(m)</td>
+<td>Dijkstra</td>
+</tr>
+<tr>
+<td>MinHeap peek / build</td>
+<td>O(1) / O(m)</td>
+<td>aynı</td>
+<td>—</td>
+<td>öncelik / heapsort</td>
+</tr>
+<tr>
+<td>Queue enqueue / dequeue</td>
+<td>O(1) am.</td>
+<td>O(1) am.</td>
+<td>O(n)</td>
+<td>BFS, toplu sorgu</td>
+</tr>
+<tr>
+<td>Stack push / pop</td>
+<td>O(1) am.</td>
+<td>O(1) am.</td>
+<td>O(n)</td>
+<td>undo/redo, rota kurulumu</td>
+</tr>
+<tr>
+<td>DynArray erişim / push_back</td>
+<td>O(1) / O(1) am.</td>
+<td>O(1) / O(n)</td>
+<td>O(n)</td>
+<td>her yerde</td>
+</tr>
+<tr>
+<td>Quicksort</td>
+<td>O(n log n)</td>
+<td>O(n²)*</td>
+<td>O(log n)</td>
+<td>rota sıralama</td>
+</tr>
+<tr>
+<td>Mergesort (kararlı)</td>
+<td>O(n log n)</td>
+<td>O(n log n)</td>
+<td>O(n)</td>
+<td>durak/hat listeleme</td>
+</tr>
+<tr>
+<td>Heapsort</td>
+<td>O(n log n)</td>
+<td>O(n log n)</td>
+<td>O(1)</td>
+<td>benchmark/rapor</td>
+</tr>
+<tr>
+<td>Binary search (sefer)</td>
+<td>O(log D)</td>
+<td>O(log D)</td>
+<td>O(1)</td>
+<td>sonraki sefer</td>
+</tr>
+<tr>
+<td>Graf kurulumu</td>
+<td>O(V + E)</td>
+<td>aynı</td>
+<td>O(V + E)</td>
+<td>yükleme</td>
+</tr>
+<tr>
+<td>Durum grafı kurulumu</td>
+<td>O(ΣSₗ + Σk²)</td>
+<td>aynı</td>
+<td>O(V + E)</td>
+<td>yükleme</td>
+</tr>
+<tr>
+<td>Dijkstra (tembel silme)</td>
+<td>O((V+E) log V)</td>
+<td>aynı</td>
+<td>O(V + E)</td>
+<td>rota</td>
+</tr>
+<tr>
+<td>BFS (hat / durak grafı)</td>
+<td>O(V + E)</td>
+<td>aynı</td>
+<td>O(V + E)</td>
+<td>az aktarma / az durak</td>
+</tr>
+<tr>
+<td>Alternatif ×k</td>
+<td>O(k (V+E) log V)</td>
+<td>aynı</td>
+<td>O(V + E)</td>
+<td>top-3</td>
+</tr>
+<tr>
+<td>Segment kapat / aç</td>
+<td>O(1)</td>
+<td>O(1)</td>
+<td>O(1)</td>
+<td>bayrak</td>
+</tr>
+<tr>
+<td>Undo / redo</td>
+<td>O(1)</td>
+<td>O(1)</td>
+<td>O(1)</td>
+<td>komut geri al</td>
+</tr>
+<tr>
+<td>Yoğunluk ayarla (hat)</td>
+<td>O(Eₗ)</td>
+<td>O(Eₗ)</td>
+<td>O(1)</td>
+<td>kenar başına çarpan</td>
+</tr>
+<tr>
+<td>Sonraki sefer</td>
+<td>O(log D)</td>
+<td>O(log D)</td>
+<td>O(1)</td>
+<td>timetable</td>
+</tr>
+</tbody>
+</table>
+<p>* median-of-three + insertion cutoff ile pratikte bastırılır; en kötü durum analizde dürüstçe raporlanır. <strong>Her satır benchmark ile ölçülüp rapora "teorik vs ölçülen" olarak işlenir.</strong></p>
+<h2 id="14-test-plan">14. Test Planı</h2>
+<table>
+<thead>
+<tr>
+<th>Katman</th>
+<th>Yöntem</th>
+<th>Örnekler</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>DS birim</td>
+<td>doctest + invariant denetleyiciler</td>
+<td>AVL: 4 rotasyon tipi, 10k rastgele ekle/sil sonrası balance+order doğrulama; Heap: rastgele işlemler ↔ <code>std::sort</code> oraklesi; Queue: halka taşması; Stack: underflow</td>
+</tr>
+<tr>
+<td>Sıralama/arama</td>
+<td>özellik tabanlı</td>
+<td>boş/tek/eş anahtarlı/ters sıralı diziler; mergesort kararlılık kanıtı; binary search sınır değerleri (tam eşleşme, aralık, son sefer sonrası)</td>
+</tr>
+<tr>
+<td>Algoritma</td>
+<td>orak + altın dosya</td>
+<td>Dijkstra ↔ Bellman-Ford (rastgele 100 graf); BFS aktarma ↔ kaba kuvvet; <strong>altın sorgular</strong> (aşağıda)</td>
+</tr>
+<tr>
+<td>Senaryo</td>
+<td>uçtan uca</td>
+<td>kapatma → rota değişimi; undo/redo → birebir eski durum; 08:00 profili → kazanan değişimi; servis dışı saat</td>
+</tr>
+<tr>
+<td>Doğrulama</td>
+<td>bozuk dosya setleri</td>
+<td>eksik alan, negatif süre, olmayan durak referansı, kopuk ağ uyarısı</td>
+</tr>
+<tr>
+<td>Performans</td>
+<td>std::chrono, işleme göre 3 veya 5 tekrar, medyan</td>
+<td>sentetik 1k/10k/50k düğüm; <code>bench.csv</code> + grafik</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Altın sorgular (elle hesap, Faz 3'te oraklle çapraz doğrulanır):</strong></p>
+<table>
+<thead>
+<tr>
+<th>Sorgu</th>
+<th>Mod / Saat</th>
+<th>Beklenen</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Levent → Kadıköy</td>
+<td>hızlı / statik</td>
+<td>38 dk · 3 aktarma (34 üzerinden)</td>
+</tr>
+<tr>
+<td>Levent → Kadıköy</td>
+<td>hızlı / 08:00</td>
+<td>40 dk · 2 aktarma (Marmaray)</td>
+</tr>
+<tr>
+<td>Levent → Kadıköy</td>
+<td>az aktarma</td>
+<td>2 aktarma · 40 dk</td>
+</tr>
+<tr>
+<td>Levent → Kadıköy</td>
+<td>en az durak</td>
+<td>6 durak (34 zinciri)</td>
+</tr>
+<tr>
+<td>Hacıosman → Sabiha Gökçen</td>
+<td>hızlı / statik</td>
+<td>60 dk · 3 aktarma</td>
+</tr>
+<tr>
+<td>Taksim → Üsküdar</td>
+<td>hızlı / statik</td>
+<td>21 dk · 1 aktarma (M2+B1)</td>
+</tr>
+<tr>
+<td>Bağcılar → Gebze</td>
+<td>az aktarma</td>
+<td>1 aktarma (T1+B1, Sirkeci)</td>
+</tr>
+<tr>
+<td>Yenikapı → Yenikapı</td>
+<td>herhangi</td>
+<td>0 dk · 0 aktarma (kenar durum)</td>
+</tr>
+<tr>
+<td>Gebze → Avcılar, Marmaray kapalı</td>
+<td>hızlı</td>
+<td>34 köprüsü üzerinden alternatif</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Performans hedefleri (ölçülecek, raporlanacak):</strong> demo ağda rota &lt; 1 ms; 1k durak &lt; 5 ms; 10k durak &lt; 50 ms; 100k AVL işlemi &lt; 300 ms; 100k eleman sıralama: quick &lt; 20 ms, merge &lt; 30 ms, heap &lt; 40 ms (referans donanım: sandbox; ekip makinesi ayrıca ölçülür).</p>
+<hr />
+<h2 id="15-yol-haritas-ve-is-bolumu">15. Yol Haritası ve İş Bölümü</h2>
+<p><strong>İlke:</strong> Her faz = çalışan, test edilmiş, burada gösterilmiş bir teslim. Fazlar sıralı ama her biri önceki fazı bozmadan ilerler. PDF'in 10–15. hafta planıyla eşleme aşağıda.</p>
+<table>
+<thead>
+<tr>
+<th>Faz</th>
+<th>İçerik</th>
+<th>Kabul kriteri</th>
+<th>PDF haftası</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>0 ✅</strong></td>
+<td>Tasarım planı + veri seti + şemalar (bu teslim)</td>
+<td>Plan onayı</td>
+<td>10</td>
+</tr>
+<tr>
+<td><strong>1</strong></td>
+<td>DS kütüphanesi: AVL, MinHeap, Queue, Stack, DynArray, HashMap + sıralamalar + binary search + birim testler</td>
+<td>Tüm DS testleri yeşil; invariant denetleyiciler geçiyor</td>
+<td>10–11</td>
+</tr>
+<tr>
+<td><strong>2</strong></td>
+<td>Model + I/O + doğrulama + CLI iskeleti</td>
+<td><code>load → durak listele (AVL) → ara → hat bilgisi</code> çalışıyor; bozuk dosya testleri</td>
+<td>11–12</td>
+</tr>
+<tr>
+<td><strong>3</strong></td>
+<td>Dijkstra + BFS + çok kriterli + alternatifler + CLI rota</td>
+<td>Altın sorguların tamamı doğru; orak testleri yeşil</td>
+<td>12–13</td>
+</tr>
+<tr>
+<td><strong>4</strong></td>
+<td>Kapat/aç + undo/redo + yoğunluk + sefer modu + toplu kuyruk</td>
+<td>5 demo senaryosu uçtan uca; <code>results.json</code> üretiliyor</td>
+<td>13–14</td>
+</tr>
+<tr>
+<td><strong>5</strong></td>
+<td>GUI: harita, paneller, düzenleme, animasyon, saat kaydırıcısı</td>
+<td>Mockup'taki akışlar çalışıyor; ekran görüntüleriyle doğrulandı</td>
+<td>14</td>
+</tr>
+<tr>
+<td><strong>6</strong></td>
+<td>Benchmark + karmaşıklık raporu + README + blog/sunum materyalleri + cila</td>
+<td>"Teorik vs ölçülen" tablo dolu; demo provası tamam</td>
+<td>14–15</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Kim ne yapar:</strong></p>
+<table>
+<thead>
+<tr>
+<th>Arena asistanı (kod)</th>
+<th>Ekip (2 kişi)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Faz 1–6'nın tüm kodu + testler</td>
+<td>Her fazın kabul testi (kendi makinenizde çalıştırma)</td>
+</tr>
+<tr>
+<td>Burada derleyip çıktı/ekran görüntüsü gösterme</td>
+<td>Rapor (iskelet Bölüm 17'de hazır), karmaşıklık yorumları</td>
+</tr>
+<tr>
+<td>README, kullanım kılavuzu, kod içi Türkçe yorumlar</td>
+<td>Medium blogu (taslak başlıklar hazır), sunum slaytları</td>
+</tr>
+<tr>
+<td>Benchmark koşuları + <code>bench.csv</code></td>
+<td>Hocaya teyit soruları (Bölüm 18), ekip formu, sunum randevusu</td>
+</tr>
+<tr>
+<td>Hata düzeltmeleri (geri bildiriminize göre)</td>
+<td>Demo provası + sunum (ek puan, 14–15. hafta öncesi)</td>
+</tr>
+</tbody>
+</table>
+<blockquote>
+<p><strong>Sunumda savunma notu:</strong> Her modülün başına "nasıl çalışır" özet yorumu ve <code>docs/</code> altına kısa teknik notlar eklenecek — hocanın "şu rotasyonu göster" sorusuna birlikte hazır olursunuz.</p>
+</blockquote>
+<hr />
+<h2 id="16-demo-senaryolar-sunum-aks-8-dk">16. Demo Senaryoları (sunum akışı, ~8 dk)</h2>
+<ol>
+<li><strong>Açılış (1 dk):</strong> Problem + harita; "46 durak, 9 hat, 3 ulaşım modu."</li>
+<li><strong>Temel rota (1 dk):</strong> Levent → Kadıköy, hızlı/statik → 38 dk/3 aktarma; modu "az aktarma" yap → 40 dk/2 aktarma. "Neden farklı? Maliyet fonksiyonu aynı graf, farklı ölçüt."</li>
+<li><strong>Canlı yoğunluk (1,5 dk):</strong> Saat kaydırıcısını 08:00'e çek → 34 pahalanır → kazanan Marmaray olur. <strong>Aynı sorgu, farklı saat, farklı kazanan.</strong></li>
+<li><strong>Kapatma + undo (1,5 dk):</strong> Marmaray Sirkeci–Üsküdar kapat → rota 34 köprüsüne kayar; Ctrl+Z → her şey geri gelir. Stack'ler burada konuşulur.</li>
+<li><strong>DS vitrini (1,5 dk):</strong> AVL ile A–M durak aralığı; binary search ile "08:15 sonrası ilk vapur"; toplu sorgu kuyruğu 4/4; karmaşıklık tablosundan 2 satır + benchmark grafiği.</li>
+<li><strong>Kapanış (1 dk):</strong> Mimari diyagram + "tek çekirdek, iki arayüz" + GitHub/Medium linkleri.</li>
+</ol>
+<h2 id="17-ek-puan-plan">17. Ek Puan Planı</h2>
+<ul>
+<li><strong>GitHub:</strong> bu repo yapısı aynen; README'ye harita + GUI ekran görüntüsü/GIF, kurulum, kullanım; <code>good first issue</code> etiketli küçük işler; GitHub Actions ile derleme+test CI (bonus cilâ). Commit'ler faz faz, anlamlı mesajlarla.</li>
+<li><strong>Medium blog taslağı:</strong> ① "Aktarmayı bedava sanan graf: durum grafı hikâyesi" ② "Elle AVL yazarken öğrendiklerimiz" ③ "Tembel silmeli Dijkstra: decrease-key'siz hayat" ④ "Aynı sorgu, farklı saat: yoğunluk modeli" ⑤ "Teorik vs ölçülen: benchmark tablomuz". (1 yazı yeterli, seri bonus.)</li>
+<li><strong>Rapor iskeleti:</strong> Giriş/Problem → Gereksinim eşleme (Bölüm 1) → Mimari (2) → Veri modeli &amp; durum grafı (3) → DS kütüphanesi (5) → Algoritmalar (6) → Karmaşıklık (13) → Test &amp; sonuçlar (14) → Demo senaryoları (16) → Sonuç &amp; gelecek çalışma (Pareto, A*, gerçek GTFS verisi).</li>
+<li><strong>Sunum:</strong> Bölüm 16 akışı; PDF'e göre final haftasından önce (14–15. hafta arası) veya direkt hocaya yapılabilir — erken slot alınması önerilir.</li>
+</ul>
+<h2 id="18-riskler-ve-hocaya-sorulacaklar">18. Riskler ve Hocaya Sorulacaklar</h2>
+<table>
+<thead>
+<tr>
+<th>Risk</th>
+<th>Önlem</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Kütüphane izni belirsizliği</td>
+<td>DS'ler zaten elle; yalnızca JSON/GUI/test kütüphaneleri için hoca onayı istenir (aşağıda)</td>
+</tr>
+<tr>
+<td>SFML kurulum süresi</td>
+<td>FetchContent yerine hazır paket yolu README'de alternatif; GUI Faz 5'te izole</td>
+</tr>
+<tr>
+<td>Türkçe karakter sıralaması</td>
+<td>Deterministik katlama tablosu (Bölüm 5.1); görüntülenen ad bozulmaz</td>
+</tr>
+<tr>
+<td>Kapsam şişmesi</td>
+<td>Pareto, A*, gerçek GTFS <strong>kapsam dışı</strong> → "gelecek çalışma"; Trie v1.1'e etiketli</td>
+</tr>
+<tr>
+<td>GUI'nin sandbox'ta görüntüsü</td>
+<td>Xvfb ile offscreen doğrulama + ekran görüntüleri; asıl kullanım ekip makinesinde</td>
+</tr>
+<tr>
+<td>Zaman baskısı</td>
+<td>Fazlar bağımsız teslim; Faz 4 sonu "CLI tam ürün" olarak tek başına teslim edilebilir durumda</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Hocaya sorulacaklar (ekip yürütür):</strong>
+1. Çekirdek DS'ler elle yazılmak koşuluyla <code>nlohmann/json</code>, <code>SFML + Dear ImGui</code>, <code>doctest</code> kullanımı uygun mu?
+2. C++'ta GUI (SFML/ImGui) ek puan kapsamında kabul ediliyor mu? (PDF JavaFX örneği veriyor, C++ için CLI yeterli diyor.)
+3. Ekip bilgi formu + sunum slotu (14–15. hafta öncesi) ne zaman doldurulmalı?
+4. İlk sayfadaki "Python olabilir" ile sonraki "C/C++/Java tek dil" notu — biz C++ seçtik, teyit yeterli mi?</p>
+<hr />
+<h2 id="19-onay-sonras-ilk-adm">19. Onay Sonrası İlk Adım</h2>
+<p>Bu plan onaylandığında <strong>Faz 1</strong> başlar: <code>ds/</code> kütüphanesinin tamamı + doctest birim testleri yazılır, burada derlenip test sonuçları gösterilir. Sizden beklenen: plan notları (varsa) + Bölüm 18'deki hoca teyitleri.</p>
+<p><em>Ek dosyalar: <code>data/</code> (4 dosya, hazır ve doğrulanmış), <code>docs/figures/</code> (4 şema), <code>tools/make_map.py</code> (harita üretici).</em></p></main>
+</div>
+<p class="footer">RotaİST · Bu belge bağımsızdır (çevrimdışı açılır) · Kaynak: docs/TASARIM_PLANI.md · Şemalar: docs/figures/</p>
+</body>
+</html>
