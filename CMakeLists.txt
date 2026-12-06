@@ -77,6 +77,15 @@ add_executable(rotaist-transit tools/transit_route.cpp)
 target_link_libraries(rotaist-transit PRIVATE rotaist_transit)
 rotaist_warnings(rotaist-transit)
 
+# Ortak uygulama katmanı: demo ve gerçek MVP, tek RouteProvider sözleşmesi.
+add_library(rotaist_app STATIC
+  src/app/demo_provider.cpp
+  src/app/transit_provider.cpp
+)
+target_link_libraries(rotaist_app PUBLIC rotaist_core rotaist_transit)
+target_include_directories(rotaist_app PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/src ${CMAKE_CURRENT_SOURCE_DIR}/third_party)
+rotaist_warnings(rotaist_app)
+
 # --- Komut satırı arayüzü ---
 add_executable(rotaist-cli src/cli/main.cpp)
 target_link_libraries(rotaist-cli PRIVATE rotaist_core)
@@ -98,6 +107,20 @@ if(ROTAIST_BUILD_TESTS)
   target_link_libraries(test_transit PRIVATE rotaist_transit)
   rotaist_warnings(test_transit)
   add_test(NAME test_transit COMMAND test_transit WORKING_DIRECTORY ${CMAKE_CURRENT_SOURCE_DIR})
+  add_executable(test_app tests/test_app.cpp)
+  target_include_directories(test_app PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/third_party/doctest)
+  target_link_libraries(test_app PRIVATE rotaist_app)
+  rotaist_warnings(test_app)
+  add_test(NAME test_app COMMAND test_app WORKING_DIRECTORY ${CMAKE_CURRENT_SOURCE_DIR})
+  add_executable(test_architecture tests/test_architecture.cpp)
+  target_include_directories(test_architecture PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/third_party/doctest)
+  rotaist_warnings(test_architecture)
+  add_test(NAME test_architecture COMMAND test_architecture WORKING_DIRECTORY ${CMAKE_CURRENT_SOURCE_DIR})
+  add_test(NAME cli_transit
+           COMMAND rotaist-transit data/transit M1B:910860019 M4:7706814160)
+  set_tests_properties(cli_transit PROPERTIES
+           WORKING_DIRECTORY ${CMAKE_CURRENT_SOURCE_DIR}
+           PASS_REGULAR_EXPRESSION "14 sürüş segmenti, 2 aktarma, 17 servis noktası ziyareti")
   add_executable(test_istanbul_catalog tests/test_istanbul_catalog.cpp)
   target_include_directories(test_istanbul_catalog PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/third_party/doctest)
   target_link_libraries(test_istanbul_catalog PRIVATE rotaist_istanbul_catalog)
@@ -125,6 +148,7 @@ if(ROTAIST_BUILD_GUI)
       src/gui/main_gui.cpp
       src/gui/real_gui.cpp
       src/gui/map_view.cpp
+      src/gui/unified_map.cpp
       src/gui/map/osm_map.cpp
       src/gui/map/tile_manager.cpp
       third_party/imgui/imgui.cpp
@@ -138,7 +162,7 @@ if(ROTAIST_BUILD_GUI)
       ${CMAKE_CURRENT_SOURCE_DIR}/third_party/imgui-sfml
     )
     target_link_libraries(rotaist-gui PRIVATE
-      rotaist_core rotaist_transit sfml-graphics sfml-window sfml-system OpenGL::GL CURL::libcurl Threads::Threads)
+      rotaist_app sfml-graphics sfml-window sfml-system OpenGL::GL CURL::libcurl Threads::Threads)
     rotaist_warnings(rotaist-gui)
     if(ROTAIST_BUILD_TESTS)
       add_executable(test_tiles tests/test_tiles.cpp src/gui/map/tile_manager.cpp)

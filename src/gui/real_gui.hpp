@@ -1,4 +1,19 @@
+// ============================================================================
+// RotaİST — gui/real_gui.hpp
+// Gerçek MVP profilinin panel bileşeni. Pencere, ImGui bağlamı, init veya olay
+// döngüsü YOKTUR; yalnız ana GUI'nin çizdiği sağ panelin gerçek profile özgü
+// bölümünü üretir.
+// ============================================================================
 #pragma once
-#include "map/tile_manager.hpp"
-#include <string>
-namespace rotaist::gui {int run_real_gui(int width,int height,const std::string& data,const TileConfig& cfg,bool demo,const std::string& screenshot,int frames);}
+#include "state.hpp"
+#include "../app/transit_provider.hpp"
+
+namespace rotaist::gui {
+
+struct RealPanelAction {
+    bool compute = false;
+};
+
+RealPanelAction draw_real_profile_panel(GuiState& st, const app::TransitRouteProvider& provider);
+
+} // namespace rotaist::gui

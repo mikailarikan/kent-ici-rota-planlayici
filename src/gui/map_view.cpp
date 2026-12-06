@@ -34,13 +34,12 @@ void MapView::fit() {
     oy_ = ry_ + rh_ / 2 - cy * zoom_;
 }
 
-void MapView::focus_route(const Route& r) {
-    if (r.state_path.empty()) return;
+void MapView::focus_route(const app::MapOverlay& ov) {
+    if (ov.route.empty()) return;
     float minx = 1e9, miny = 1e9, maxx = -1e9, maxy = -1e9;
-    for (int s : r.state_path) {
-        const Stop& st = net_.stops[net_.states[s].stop];
-        minx = std::min(minx, (float)st.x); maxx = std::max(maxx, (float)st.x);
-        miny = std::min(miny, (float)st.y); maxy = std::max(maxy, (float)st.y);
+    for (const app::MapPoint& p : ov.route) {
+        minx = std::min(minx, (float)p.x); maxx = std::max(maxx, (float)p.x);
+        miny = std::min(miny, (float)p.y); maxy = std::max(maxy, (float)p.y);
     }
     float bw = maxx - minx + 200, bh = maxy - miny + 200;
     float z = std::min(rw_ / bw, rh_ / bh);
@@ -50,17 +49,22 @@ void MapView::focus_route(const Route& r) {
     oy_ = ry_ + rh_ / 2 - cy * zoom_;
 }
 
-void MapView::focus_leg(const Leg& leg) {
-    if (leg.from_stop < 0 || leg.to_stop < 0 ||
-        leg.from_stop >= static_cast<int>(net_.stops.size()) ||
-        leg.to_stop >= static_cast<int>(net_.stops.size())) return;
-    const Stop& a = net_.stops[leg.from_stop];
-    const Stop& b = net_.stops[leg.to_stop];
-    const float dx = std::abs(static_cast<float>(a.x - b.x)) + 160.f;
-    const float dy = std::abs(static_cast<float>(a.y - b.y)) + 160.f;
+void MapView::focus_leg(const app::MapOverlay& ov, int overlay_leg) {
+    if (overlay_leg < 0 || overlay_leg >= static_cast<int>(ov.legs.size())) return;
+    const app::OverlayLeg& leg = ov.legs[overlay_leg];
+    std::vector<app::MapPoint> pts = leg.points;
+    if (pts.size() < 2 && leg.has_from_to) { pts.push_back(leg.from); pts.push_back(leg.to); }
+    if (pts.size() < 2) return;
+    float minx = 1e9, miny = 1e9, maxx = -1e9, maxy = -1e9;
+    for (const app::MapPoint& p : pts) {
+        minx = std::min(minx, (float)p.x); maxx = std::max(maxx, (float)p.x);
+        miny = std::min(miny, (float)p.y); maxy = std::max(maxy, (float)p.y);
+    }
+    const float dx = maxx - minx + 160.f;
+    const float dy = maxy - miny + 160.f;
     zoom_ = std::max(0.3f, std::min(4.f, std::min(rw_ / dx, rh_ / dy)));
-    ox_ = rx_ + rw_ / 2.f - static_cast<float>((a.x + b.x) / 2) * zoom_;
-    oy_ = ry_ + rh_ / 2.f - static_cast<float>((a.y + b.y) / 2) * zoom_;
+    ox_ = rx_ + rw_ / 2.f - (minx + maxx) / 2.f * zoom_;
+    oy_ = ry_ + rh_ / 2.f - (miny + maxy) / 2.f * zoom_;
 }
 
 void MapView::draw_thick(sf::RenderTarget& t, sf::Vector2f a, sf::Vector2f b, float width, sf::Color c) {
@@ -104,34 +108,55 @@ void MapView::draw_polyline(sf::RenderTarget& t, const ds::DynamicArray<sf::Vect
     }
 }
 
-void MapView::draw_route(sf::RenderTarget& t, const Route& r, const GuiState& st) {
-    ds::DynamicArray<sf::Vector2f> pts;
-    int prev = -1;
-    for (int s : r.state_path) {
-        int stop = net_.states[s].stop;
-        if (stop == prev) continue;
-        prev = stop;
-        pts.push_back(to_screen((float)net_.stops[stop].x, (float)net_.stops[stop].y));
-    }
-    if (pts.size() < 2) return;
-    // Parıltı (geniş yarı saydam) + akan kesikli çekirdek
-    draw_polyline(t, pts, 13.f, sf::Color(245, 158, 11, 70));
-    const float dash = 14.f, gap = 9.f, period = dash + gap;
-    float carry = std::fmod(st.dash_offset, period);
-    for (std::size_t i = 1; i < pts.size(); ++i) {
-        sf::Vector2f a = pts[i - 1], b = pts[i];
-        float L = len(b - a);
-        if (L < 0.01f) continue;
-        sf::Vector2f d = norm(b - a);
-        float pos = 0;
-        while (pos < L) {
-            float phase = std::fmod(carry + pos, period);
-            float step = phase < dash ? dash - phase : period - phase;
-            float end = std::min(pos + step, L);
-            if (phase < dash) draw_thick(t, a + d * pos, a + d * end, 5.f, sf::Color(245, 158, 11, 255));
-            pos = end;
+void MapView::draw_route(sf::RenderTarget& t, const app::RouteResult& r, const GuiState& st) {
+    auto line_color = [&](const std::string& id) {
+        int li = net_.line_index(id);
+        return li >= 0 ? hex_color(net_.lines[li].color) : sf::Color(245, 158, 11);
+    };
+    for (std::size_t li = 0; li < r.overlay.legs.size(); ++li) {
+        const app::OverlayLeg& leg = r.overlay.legs[li];
+        const bool selected = static_cast<int>(li) == st.selected_leg;
+        ds::DynamicArray<sf::Vector2f> pts;
+        for (const app::MapPoint& p : leg.points) pts.push_back(to_screen((float)p.x, (float)p.y));
+        if (pts.size() >= 2) {
+            sf::Color color = line_color(leg.line);
+            draw_polyline(t, pts, selected ? 17.f : 13.f, sf::Color(color.r, color.g, color.b, 70));
+            const float dash = 14.f, gap = 9.f, period = dash + gap;
+            float carry = std::fmod(st.dash_offset, period);
+            for (std::size_t i = 1; i < pts.size(); ++i) {
+                sf::Vector2f a = pts[i - 1], b = pts[i];
+                float L = len(b - a);
+                if (L < 0.01f) continue;
+                sf::Vector2f d = norm(b - a);
+                float pos = 0;
+                while (pos < L) {
+                    float phase = std::fmod(carry + pos, period);
+                    float step = phase < dash ? dash - phase : period - phase;
+                    float end = std::min(pos + step, L);
+                    if (phase < dash)
+                        draw_thick(t, a + d * pos, a + d * end, selected ? 7.f : 5.f,
+                                   sf::Color(color.r, color.g, color.b, 255));
+                    pos = end;
+                }
+                carry = std::fmod(carry + L, period);
+            }
+        } else if (leg.transfer && leg.has_from_to && !r.overlay.geographic) {
+            // Demo ağında aktarma aynı durakta modellenir; sıfır uzunluk çizilmez.
+            sf::Vector2f a = to_screen((float)leg.from.x, (float)leg.from.y);
+            sf::Vector2f b = to_screen((float)leg.to.x, (float)leg.to.y);
+            if (len(b - a) > 1.f) {
+                ds::DynamicArray<sf::Vector2f> seg{a, b};
+                draw_polyline(t, seg, selected ? 6.f : 4.f, sf::Color(255, 168, 30, 230), true);
+            }
         }
-        carry = std::fmod(carry + L, period);
+    }
+    for (const app::MapPoint& p : r.overlay.transfers) {
+        sf::Vector2f q = to_screen((float)p.x, (float)p.y);
+        sf::CircleShape c(6.f, 4);
+        c.setOrigin(6.f, 6.f); c.setPosition(q); c.setRotation(45.f);
+        c.setFillColor(sf::Color(255, 168, 30));
+        c.setOutlineColor(sf::Color::White); c.setOutlineThickness(1.5f);
+        t.draw(c);
     }
 }
 
@@ -344,7 +369,7 @@ void MapView::draw(sf::RenderTarget& t, const GuiState& st) {
     }
 
     // Rota vurgusu
-    if (const Route* r = st.current()) draw_route(t, *r, st);
+    if (const app::RouteResult* r = st.current()) draw_route(t, *r, st);
 
     // Duraklar
     for (std::size_t i = 0; i < net_.stops.size(); ++i) {

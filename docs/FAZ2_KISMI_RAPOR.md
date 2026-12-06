@@ -1,4 +1,7 @@
-> **Güncelleme:** Lisans araştırması ve derleme/test sonuçları için `FAZ2_DEVAM_RAPOR.md` geçerlidir; aşağıdaki tarihli rapor önceki durumun kaydıdır.
+> **Tarihsel belge:** Lisans araştırması ve derleme/test sonuçları için
+> `FAZ2_DEVAM_RAPOR.md`; güncel durum için
+> [`PROJECT_STATUS.md`](PROJECT_STATUS.md) geçerlidir. Aşağıdaki tarihli rapor
+> önceki durumun kaydıdır; gerçek MVP artık `data/transit/` üzerinden çalışır.
 
 # Faz 2 — kısmi teslim ve veri doğruluğu engeli
 

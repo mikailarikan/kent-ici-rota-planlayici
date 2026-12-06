@@ -1,6 +1,11 @@
 # RotaİST — Kent İçi Rota ve Hat Planlayıcı
 ## Tasarım Planı v1.0
 
+> **Tarihsel tasarım belgesi:** Uygulanan güncel mimari ve tek GUI için
+> [`MIMARI.md`](MIMARI.md); güncel durum için
+> [`PROJECT_STATUS.md`](PROJECT_STATUS.md) esas alınır. Bu plan ilk fazların
+> tasarım gerekçelerini kaydeder.
+
 > **Ders:** Veri Yapıları — Final Projesi · **Konu 1:** Kent İçi Rota ve Hat Planlayıcı (Graf + Kuyruk + Arama)
 > **Dil:** C++17 (tek dil) · **Ekip:** 2 kişi · **Arayüz:** CLI + GUI (ikisi de birinci sınıf vatandaş)
 > **Tarih:** 1 Aralık 2026 · **Durum:** Tasarım onaya hazır

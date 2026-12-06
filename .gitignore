@@ -9,6 +9,9 @@ cmake-build-*/
 # ImGui çalışma zamanı düzen kaydı
 imgui.ini
 
+# Geçici GUI duman testi görüntüleri
+gui-smoke-*.png
+
 # Yeniden üretilebilir sorgu çıktıları
 results.json
 sonuc.json

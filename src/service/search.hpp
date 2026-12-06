@@ -21,48 +21,13 @@
 // ============================================================================
 #pragma once
 #include "../model/network.hpp"
+#include "../core/text.hpp"
 #include "../ds/dynamic_array.hpp"
 #include "../ds/hash_map.hpp"
 #include "../ds/avl_tree.hpp"
 #include <string>
 
 namespace rotaist {
-
-// Sorguyu arama anahtarına çevirir: "Laleli-İstanbul Üni." -> "laleli istanbul uni".
-// Karmaşıklık: O(L).
-std::string normalize_key(const std::string& s);
-
-// Normalize edilmiş anahtarı kelimelere böler.
-ds::DynamicArray<std::string> tokenize(const std::string& normalized);
-
-// Levenshtein mesafesi; max_dist aşılırsa -1 döner (erken çıkış).
-// Karmaşıklık: O(|a|·|b|), erken çıkışla pratikte çok daha az.
-int edit_distance(const std::string& a, const std::string& b, int max_dist);
-
-enum class MatchKind {
-    ExactName,    // tam durak adı
-    ExactAlias,   // tam alternatif ad
-    NamePrefix,   // ad öneki (Trie)
-    TokenPrefix,  // kelime öneki (adın ortası dahil)
-    Substring,    // ad içinde geçer
-    District,     // ilçe
-    Line,         // hat kodu / türü
-    Fuzzy         // yazım hatası toleransı
-};
-
-inline const char* match_kind_name(MatchKind k) {
-    switch (k) {
-        case MatchKind::ExactName:   return "tam eşleşme";
-        case MatchKind::ExactAlias:  return "alternatif ad";
-        case MatchKind::NamePrefix:  return "ad başlangıcı";
-        case MatchKind::TokenPrefix: return "kelime eşleşmesi";
-        case MatchKind::Substring:   return "ad içinde";
-        case MatchKind::District:    return "ilçe";
-        case MatchKind::Line:        return "hat";
-        case MatchKind::Fuzzy:       return "yaklaşık";
-    }
-    return "?";
-}
 
 struct SearchHit {
     int stop = -1;                 // durak indeksi (Network::stops)

@@ -1,5 +1,10 @@
 # RotaİST — Karmaşıklık Analizi ve Performans
 
+> **Kapsam notu:** Bu belge ağırlıklı olarak **46 duraklı demo ağı** ve eski
+> `RoutePlanner` içindir. Gerçek MVP'nin 0-1 BFS, leksikografik Dijkstra ve
+> kenar dışlama aday araması karmaşıklığı [`MIMARI.md`](MIMARI.md) içindedir.
+> Güncel durum: [`PROJECT_STATUS.md`](PROJECT_STATUS.md).
+
 Bu belge, projede **elle yazılmış** tüm veri yapılarının ve algoritmaların zaman/uzay
 karmaşıklığını, gerçek senaryodaki kullanım yerini ve ölçülen performansını içerir.
 Ölçümler `rotaist-cli --bench` ile alınmıştır (işleme göre 3 veya 5 tekrarın medyanı, `std::chrono::steady_clock`);

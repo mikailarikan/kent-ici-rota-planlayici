@@ -1,5 +1,10 @@
 # Faz 1 teslim raporu — OSM gerçek harita
 
+> **Tarihsel belge:** Bu rapor Faz 1 zamanındaki durumu kaydeder. Gerçek MVP
+> grafı, rota overlay'i ve tek GUI entegrasyonu sonradan eklendiği için
+> aşağıdaki “gerçek rota yok” ifadeleri artık geçerli değildir. Güncel durum:
+> [`PROJECT_STATUS.md`](PROJECT_STATUS.md); mimari: [`MIMARI.md`](MIMARI.md).
+
 ## Durum etiketleri
 
 - **INTEGRATED / VERIFIED (Linux):** gerçek OSM ana harita GUI, görünür atıf, İstanbul başlangıcı, demo/OSM modları; gerçek sunucuda tek başlangıç görünümü ve yerel mock ile pan/zoom. `gui-testleri/osm-gercek-baslangic.png`: gerçek OSM, 12/12 karo; bu görsel son UI değişikliklerinden öncedir.

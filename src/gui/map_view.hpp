@@ -14,13 +14,14 @@
 // ============================================================================
 #pragma once
 #include "state.hpp"
+#include "../model/network.hpp"
 #include <SFML/Graphics.hpp>
 #include <functional>
 
 namespace rotaist::gui {
 
 struct MapAction {
-    enum Type { None, SetOrigin, SetDest, ToggleSegment, CycleCongestion };
+    enum Type { None, SetOrigin, SetDest, ToggleSegment, CycleCongestion, OpenStation };
     Type type = None;
     int stop = -1;
     int ride = -1;
@@ -40,8 +41,8 @@ public:
 
     void set_rect(float x, float y, float w, float h) { rx_ = x; ry_ = y; rw_ = w; rh_ = h; }
     void fit();                                  // ağı ekrana sığdır
-    void focus_leg(const Leg& leg);
-    void focus_route(const Route& r);            // rotaya kadraj
+    void focus_leg(const app::MapOverlay& ov, int overlay_leg); // seçili RouteResult bacağı
+    void focus_route(const app::MapOverlay& ov); // rotaya kadraj
 
     MapAction handle_event(const sf::Event& e, GuiState& st);
     void update(float dt, GuiState& st);
@@ -69,7 +70,7 @@ public:
 private:
     void draw_thick(sf::RenderTarget& t, sf::Vector2f a, sf::Vector2f b, float width, sf::Color c);
     void draw_polyline(sf::RenderTarget& t, const ds::DynamicArray<sf::Vector2f>& pts, float width, sf::Color c, bool dashed = false);
-    void draw_route(sf::RenderTarget& t, const Route& r, const GuiState& st);
+    void draw_route(sf::RenderTarget& t, const app::RouteResult& r, const GuiState& st);
     int stop_at(sf::Vector2f p) const;
     int ride_at(sf::Vector2f p) const;
     static float dist_to_segment(sf::Vector2f p, sf::Vector2f a, sf::Vector2f b);

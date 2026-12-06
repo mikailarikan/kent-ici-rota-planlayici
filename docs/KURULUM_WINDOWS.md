@@ -1,10 +1,10 @@
 # Windows kurulumu — Komut İstemi (cmd), adım adım
 
-**Doğrulama:** Bu reçete Linux üzerinde hazırlanmıştır; fiziksel Windows/MSYS2 üzerinde derleme veya çalıştırma yapılmadı. Bir adım hata verirse sonraki adıma geçmeyin. C++17, SFML **2.6.2**, libcurl ve aynı UCRT64 derleyicisi gerekir; MSYS2'nin güncel `sfml` paketi 3.x olabilir ve bu proje ile uyumlu değildir. O yüzden 2.6.2 kaynak kodunu aşağıda aynı ortamla derliyoruz. MSVCRT/WinLibs DLL'leriyle karıştırmayın.
+**Doğrulama (6 Aralık 2026):** Bu reçetedeki MSYS2 **UCRT64** yolu Windows'ta bizzat doğrulandı: CMake **4.5.1**, Ninja **1.13.2**, g++ **16.2.0**, SFML **2.6.2**; Release GUI + CLI derlendi ve CTest **12/12** geçti. Otomatik GUI ekran görüntüleri alındı; fiziksel masaüstünde insan tarafından manuel tıklama testi yapılmadı. Bir adım hata verirse sonraki adıma geçmeyin. C++17, SFML **2.6.2**, libcurl ve aynı UCRT64 derleyicisi gerekir; MSYS2'nin güncel `sfml` paketi 3.x olabilir ve bu proje ile uyumlu değildir. Doğrulanan ortamda SFML 2.6.2 UCRT64 ağacına kuruluydu; alternatif kaynak derleme adımları aşağıda korunmuştur. MSVCRT/WinLibs DLL'leriyle karıştırmayın.
 
 ## 1. Dosyaları yerleştir
 
-ZIP'i Masaüstüne çıkar. İçinde `CMakeLists.txt`, `src` ve `data` olan klasörü bul. Aşağıdaki örnek konum `%USERPROFILE%\Desktop\rota-ist` varsayar; farklıysa `cd /d` yolunu kendi klasörünle değiştir. OneDrive Masaüstünde ise gerçek yolu Explorer adres çubuğundan al.
+Proje klasörünü Masaüstüne yerleştir. İçinde `CMakeLists.txt`, `src` ve `data` olan klasörü bul. Aşağıdaki örnek konum `%USERPROFILE%\Desktop\rota-ist` varsayar; farklıysa `cd /d` yolunu kendi klasörünle değiştir. OneDrive Masaüstünde ise gerçek yolu Explorer adres çubuğundan al.
 
 ## 2. MSYS2 kur ve güncelle
 
@@ -50,9 +50,19 @@ cmake --build deps/sfml-build -j 2
 cmake --install deps/sfml-build
 ```
 
-İnternet/GitHub erişimi ve yeterli disk alanı gerekir. Windows'ta bizzat doğrulanmamış olduğundan bağımlılık veya SFML derleme hatası çıkabilir; hata metnini paylaşın. Daha önce başka derleyiciyle oluşturulmuş `build` ve `deps/sfml-build` dizinlerini kullanmayın.
+İnternet/GitHub erişimi ve yeterli disk alanı gerekir. Bu kaynak derleme yolu alternatiftir; doğrulanan makinede SFML 2.6.2 doğrudan `C:\msys64\ucrt64` altına kuruluydu. Daha önce başka derleyiciyle oluşturulmuş `build` ve `deps/sfml-build` dizinlerini kullanmayın.
 
 ## 5. Projeyi derle ve test et
+
+Doğrulanan kısa yol (SFML 2.6.2 `C:\msys64\ucrt64` altındaysa):
+
+```bat
+cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Release -DCMAKE_PREFIX_PATH=C:/msys64/ucrt64
+cmake --build build -j 4
+ctest --test-dir build --output-on-failure
+```
+
+Özel SFML kurulumu kullanıyorsanız:
 
 ```bat
 cmake -S . -B build-ucrt -G Ninja -DCMAKE_BUILD_TYPE=Release -DCMAKE_PREFIX_PATH="%CD%/deps/sfml-install;C:/msys64/ucrt64" -DSFML_DIR="%CD%/deps/sfml-install/lib/cmake/SFML"
@@ -60,19 +70,32 @@ cmake --build build-ucrt -j 2
 ctest --test-dir build-ucrt --output-on-failure
 ```
 
-Yapılandırma çıktısında **GUI etkin** olduğuna ve `build-ucrt\rotaist-gui.exe` oluştuğuna bak. SFML bulunamadığı için GUI atlanırsa CTest başarısı GUI'nin çalıştığını göstermez. Windows'ta ağ mock testleri POSIX soket kullandıklarından derleme dışıdır; tile geometri testi kalır. GUI ve ağ davranışını ayrıca elle sınamak gerekir.
+Yapılandırma çıktısında **GUI etkin** olduğuna ve `build\rotaist-gui.exe`
+oluştuğuna bak. SFML bulunamadığı için GUI atlanırsa CTest başarısı GUI'nin
+çalıştığını göstermez. Windows doğrulamasında `test_tiles` dahil 12/12 CTest
+geçti; canlı OSM sunucusuna toplu pan/zoom testi yapılmadı. GUI ve ağ
+davranışını ayrıca elle sınamak gerekir.
 
 ## 6. Çalıştır
 
 Aynı cmd ve proje kökünden:
 
 ```bat
-set "PATH=%CD%\deps\sfml-install\bin;C:\msys64\ucrt64\bin;C:\msys64\usr\bin;%PATH%"
-build-ucrt\rotaist-gui.exe
+set "PATH=C:\msys64\ucrt64\bin;C:\msys64\usr\bin;%PATH%"
+build\rotaist-gui.exe
 ```
 
+Özel SFML kurulumu kullandıysanız `build-ucrt` yolunu ve SFML `bin` dizinini
+PATH'e ekleyin. Demo CLI:
+
 ```bat
-build-ucrt\rotaist-cli.exe --from Levent --to Kadıköy --hour 08:00
+build\rotaist-cli.exe --from Levent --to Kadıköy --hour 08:00
+```
+
+Gerçek MVP CLI:
+
+```bat
+build\rotaist-transit.exe data/transit M1B:910860019 M4:7706814160
 ```
 
 İlk açılışta OSM için internet gerekir; önceden görüntülenmiş ve geçerliliğini koruyan karolar `tile-cache` içinden tekrar kullanılabilir. `build-ucrt\rotaist-gui.exe --schematic` demo haritayı açar; `--offline` ağ kullanmaz. Bu DLL/PATH ayarı sadece açık cmd için geçerlidir. Yeni cmd açınca 3. ve 6. adımlardaki PATH'i yeniden ayarla. Programın exe'sini tek başına taşıma: veri, font ve DLL'ler gerekir.

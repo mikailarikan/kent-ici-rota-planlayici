@@ -9,54 +9,6 @@
 
 namespace rotaist {
 
-std::string normalize_key(const std::string& s) {
-    std::string f = fold_tr(s);
-    std::string out;
-    out.reserve(f.size());
-    bool last_space = true;  // baştaki boşlukları at
-    for (char c : f) {
-        bool alnum = (c >= 'a' && c <= 'z') || (c >= '0' && c <= '9');
-        if (alnum) { out += c; last_space = false; }
-        else if (!last_space) { out += ' '; last_space = true; }
-    }
-    if (!out.empty() && out.back() == ' ') out.pop_back();
-    return out;
-}
-
-ds::DynamicArray<std::string> tokenize(const std::string& normalized) {
-    ds::DynamicArray<std::string> out;
-    std::size_t i = 0;
-    while (i < normalized.size()) {
-        std::size_t j = normalized.find(' ', i);
-        if (j == std::string::npos) j = normalized.size();
-        if (j > i) out.push_back(normalized.substr(i, j - i));
-        i = j + 1;
-    }
-    return out;
-}
-
-int edit_distance(const std::string& a, const std::string& b, int max_dist) {
-    const std::size_t n = a.size(), m = b.size();
-    if (n == 0) return static_cast<int>(m) <= max_dist ? static_cast<int>(m) : -1;
-    if (m == 0) return static_cast<int>(n) <= max_dist ? static_cast<int>(n) : -1;
-    if (std::abs(static_cast<int>(n) - static_cast<int>(m)) > max_dist) return -1;
-    // İki satırlık DP (O(min(n,m)) uzay).
-    ds::DynamicArray<int> prev(m + 1), cur(m + 1);
-    for (std::size_t j = 0; j <= m; ++j) prev[j] = static_cast<int>(j);
-    for (std::size_t i = 1; i <= n; ++i) {
-        cur[0] = static_cast<int>(i);
-        int row_min = cur[0];
-        for (std::size_t j = 1; j <= m; ++j) {
-            int cost = a[i - 1] == b[j - 1] ? 0 : 1;
-            cur[j] = std::min({prev[j] + 1, cur[j - 1] + 1, prev[j - 1] + cost});
-            row_min = std::min(row_min, cur[j]);
-        }
-        if (row_min > max_dist) return -1;  // erken çıkış
-        std::swap(prev, cur);
-    }
-    return prev[m] <= max_dist ? prev[m] : -1;
-}
-
 std::string describe_stop(const Network& net, int stop) {
     if (stop < 0 || stop >= static_cast<int>(net.stops.size())) return "?";
     const Stop& s = net.stops[stop];

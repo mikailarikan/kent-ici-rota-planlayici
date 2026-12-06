@@ -1,6 +1,22 @@
-# OSM karo motoru — Faz 1
+# OSM karo motoru
 
-Durum ve test kanıtları için [FAZ1_OSM_TESLIM.md](FAZ1_OSM_TESLIM.md). GUI gerçek OSM raster temel katmanını ve ayrı şematik demo modunu içerir. Gerçek ulaşım grafı, gerçek hat geometrisi ve gerçek rota OSM üzerine çizimi yoktur.
+**Durum:** `IMPLEMENTED`, `INTEGRATED`; karo motoru ve çevrimdışı/cache
+davranışı otomatik testlerle, gerçek MVP harita katmanı otomatik ekran
+görüntüsüyle `VERIFIED`. Güncel genel durum için
+[`PROJECT_STATUS.md`](PROJECT_STATUS.md), mimari için [`MIMARI.md`](MIMARI.md)
+esas alınır. Faz 1'in tarihsel kanıtları
+[`FAZ1_OSM_TESLIM.md`](FAZ1_OSM_TESLIM.md) içindedir.
+
+GUI tek harita cephesi (`UnifiedMap`) altında iki görünüm sunar:
+
+- gerçek MVP: OSM raster temel katmanı, doğrulanmış istasyon markerları, ağ
+  çizgileri, rota geometrisi, başlangıç/varış/aktarma markerları ve seçili
+  bacak,
+- demo: ayrı şematik harita.
+
+Gerçek rota overlay'i doğrulanmış OSM sürüş geometrisinden üretilir; aktarma
+yürüme geometrisi yoktur ve uydurulmaz. OSM raster kullanımı karo
+politikasına ve ağ erişimine bağlıdır.
 
 ## Teknik akış
 

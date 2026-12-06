@@ -1,5 +1,10 @@
 # Faz 2 devamı — 1 Aralık 2026
 
+> **Tarihsel belge:** Bu rapor Faz 2 katalog/inceleme çalışmasının kaydıdır.
+> “Rota grafı yok” ifadesi o tarihe aittir; güncel gerçek MVP grafı
+> `data/transit/` üzerinden çalışır. Güncel durum:
+> [`PROJECT_STATUS.md`](PROJECT_STATUS.md); mimari: [`MIMARI.md`](MIMARI.md).
+
 ## Sonuç
 Rota grafı yok; `routing_ready=false`. Çalışma alanında gerçek 248 hat-istasyon kaydı işlendi: 18 hat, 248 geçici singleton, 45 birleşme adayı, 0 insan doğrulamalı grup. Bunlar fiziksel istasyon sayısı değildir. M3'te 16 ile 19 arası ve M7'de ilk iki kaynak sıra eksik. M1A/M1B/M2/M4/M7 listeleri resmî sayfayla ajan tarafından karşılaştırıldı: 5/5 ad ve gösterim sırası aynı; bu gözlem insan doğrulaması veya geçerli canlı tarife değildir. M2 ekran sırası doğrudan graf için kullanılmaz. M1A/M1B Yenikapı–Otogar ortak işletmesi için 8 kanıtlı çift, insan onayı bekleyen adaydır.
 

@@ -1,5 +1,10 @@
 # RotaİST — arama ve seçim teslim raporu
 
+> **Tarihsel belge:** Bu rapor arama/seçim çalışmasının o tarihteki kaydıdır.
+> Ortak arama artık `src/core/text.hpp` üzerinden iki profilde de çalışır;
+> güncel durum [`PROJECT_STATUS.md`](PROJECT_STATUS.md), mimari
+> [`MIMARI.md`](MIMARI.md).
+
 Bu raporda VERIFIED yalnız belirtilen test veya gözlem için kullanılır. Xvfb/xdotool ile GUI olayları gönderilmiş ve ilgili ekran görüntüleri incelenmiştir; fiziksel Windows makinesinde insan tarafından manuel test yapılmamıştır. Betik görüntü üretir, otomatik doğrulama/başarı iddiası taşımaz.
 
 ## Dosyalar
