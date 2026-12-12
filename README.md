@@ -211,7 +211,6 @@ Manifest: `data/network/manifest.json`.
 | [`docs/AKADEMIK.md`](docs/AKADEMIK.md) | Veri yapıları, gerçek kullanım, karmaşıklık |
 | [`docs/KURULUM_WINDOWS.md`](docs/KURULUM_WINDOWS.md) | Windows/MSYS2 kurulumu |
 | [`data/network/manifest.json`](data/network/manifest.json) | Kaynak, lisans, hash, sınırlar |
-| [`AGENTS.md`](AGENTS.md) | Proje ajan kuralları ve doğrulanmış durum |
 | [`data/places/README.md`](data/places/README.md) | OSM yer/adres paketi, lisans ve yeniden üretim |
 
 ## 13. Akıllı arama ve konumdan konuma rota
