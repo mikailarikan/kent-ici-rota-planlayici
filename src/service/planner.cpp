@@ -61,8 +61,10 @@ Route RoutePlanner::plan(int from_stop, int to_stop, QueryMode mode, int depart)
         }
         case QueryMode::FewestStops:
             return bfs_fewest_stops(net_, from_stop, to_stop);
+        default:
+            break;  // FewestWalking / FewestRides / Accessible: tam ağ profiline ait.
     }
-    Route r; r.status = RouteStatus::UnknownStop; r.message = "Bilinmeyen mod";
+    Route r; r.status = RouteStatus::UnknownStop; r.message = "Bu rota modu demo ağında desteklenmiyor.";
     return r;
 }
 

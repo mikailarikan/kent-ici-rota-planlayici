@@ -37,3 +37,18 @@ build\rotaist-import-metro.exe metro-kaynak.json data\geodata\metro_station_reco
 ```
 
 İkinci komuttaki tarihi **gerçek indirme günüyle** değiştirin. Araç internete erişmez; tüm girdiyi doğrular, aynı kaynak Id'yi reddeder, koordinatları kontrol eder, sonra JSON üretir. Mevcut uygulama bu dosyayı okumaz. Eksik geometri veya bağlantılar tahmin edilmez. Kaynak lisansı netleşmeden çıktıyı yeniden dağıtmayın.
+
+## OSM yer/adres paketi (Aşama 9)
+
+| Alan | Değer |
+|---|---|
+| Kaynak | BBBike Istanbul OSM extract |
+| URL | https://download.bbbike.org/osm/bbbike/Istanbul/Istanbul.osm.pbf |
+| Lisans | ODbL 1.0, atıf: © OpenStreetMap contributors |
+| İndirme | 2026-12-09 |
+| SHA-256 | `d4ade9838ea9c42c890c12ed2daf48c1d037680595fad194839290a70c6079bd` |
+| Üretim | `tools/import_places.py`, yerel PBF, üç geçiş |
+
+Bu paket ulaşım ağından ayrıdır ve `network.json` değiştirilmez. Genel
+Nominatim/Overpass API kullanılmadı. Ayrıntı ve sayılar:
+[`../data/places/README.md`](../data/places/README.md).

@@ -55,6 +55,7 @@ TEST_CASE("GUI state consumes the shared RouteResult and OSM map is data-optiona
     CHECK(osm.find("metro_station_records") == std::string::npos);
     CHECK(osm.find("© OpenStreetMap contributors") != std::string::npos);
     const std::string main_gui = read("src/gui/main_gui.cpp");
-    CHECK(main_gui.find("draw_real_profile_panel") != std::string::npos);
+    CHECK(main_gui.find("draw_profile_panel") != std::string::npos);
+    CHECK(read("src/gui/real_gui.hpp").find("const app::RouteProvider&") != std::string::npos);
     CHECK(main_gui.find("--real --demo") != std::string::npos);
 }

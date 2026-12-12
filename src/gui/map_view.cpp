@@ -190,6 +190,23 @@ float MapView::dist_to_segment(sf::Vector2f p, sf::Vector2f a, sf::Vector2f b) {
     return len(p - (a + ab * t));
 }
 
+int MapView::leg_at(const app::MapOverlay& ov, sf::Vector2f p) const {
+    int best = -1;
+    float bd = 9.f;
+    for (int li = 0; li < static_cast<int>(ov.legs.size()); ++li) {
+        const app::OverlayLeg& leg = ov.legs[li];
+        if (leg.transfer || leg.walk || leg.points.size() < 2) continue;
+        sf::Vector2f prev = to_screen((float)leg.points.front().x, (float)leg.points.front().y);
+        for (std::size_t i = 1; i < leg.points.size(); ++i) {
+            const sf::Vector2f cur = to_screen((float)leg.points[i].x, (float)leg.points[i].y);
+            const float d = dist_to_segment(p, prev, cur);
+            if (d < bd) { bd = d; best = li; }
+            prev = cur;
+        }
+    }
+    return best;
+}
+
 int MapView::ride_at(sf::Vector2f p) const {
     int best = -1; float bd = 8.f;
     for (std::size_t r = 0; r < net_.rides.size(); ++r) {
@@ -271,6 +288,10 @@ MapAction MapView::handle_event(const sf::Event& e, GuiState& st) {
                     card_.candidates = stops_near(press_pos_);
                     card_.stop = card_.candidates.size() == 1 ? card_.candidates[0] : -1;
                     if (card_.stop >= 0) card_.candidates.clear();
+                } else if (const app::RouteResult* r = st.current()) {
+                    // Haritadan rota bacağı seçimi (panel ile çift yönlü).
+                    const int leg = leg_at(r->overlay, press_pos_);
+                    if (leg >= 0) { act.type = MapAction::SelectLeg; act.leg = leg; }
                 }
             }
             pressed_ = false;

@@ -129,6 +129,8 @@ RouteResult DemoRouteProvider::convert(const Route& r) const {
         if (leg.is_transfer) {
             item.time_known = true;
             item.time_min = leg.walk_min;
+            item.geometry = LegGeometry::None;
+            item.walk_verification = "demo ağı varsayımı";
             item.note = "Aktarma yürüyüşü (demo ağı varsayımı)";
             if (leg.from_stop >= 0) out.overlay.transfers.push_back(point_of(leg.from_stop));
         } else if (leg.line >= 0) {
@@ -143,8 +145,10 @@ RouteResult DemoRouteProvider::convert(const Route& r) const {
                             : "Sürüş süresi (temsilî)";
             const std::vector<int> indices = leg_stop_indices(net_, leg);
             item.stops = names_of(net_, indices);
+            item.geometry = LegGeometry::Schematic;
             oleg.line = ln.id;
             oleg.mode = ln.mode;
+            oleg.geometry = LegGeometry::Schematic;
             for (int stop : indices) oleg.points.push_back(point_of(stop));
         }
         out.legs.push_back(std::move(item));

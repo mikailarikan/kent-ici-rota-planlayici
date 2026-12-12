@@ -7,6 +7,8 @@
 // Çalıştırma:
 //   rotaist-gui                 → gerçek MVP (veri geçerliyse), OSM harita
 //   rotaist-gui --real          → gerçek MVP
+//   rotaist-gui --full          → tüm İstanbul çok modlu ağı (22.737 durak)
+//   rotaist-gui --full --full-example → tam ağ + Esenler→Göztepe örneği
 //   rotaist-gui --demo          → akademik demo ağı + Levent→Kadıköy örneği
 //   rotaist-gui --real --demo   → gerçek MVP + Esenler→Göztepe örneği
 //   rotaist-gui --schematic     → demo/şematik görünüm (demo verisi gerekir)
@@ -16,6 +18,10 @@
 #include "unified_map.hpp"
 #include "real_gui.hpp"
 #include "map/osm_map.hpp"
+#include "map/full_markers.hpp"
+#include "route_dates.hpp"
+#include "startup.hpp"
+#include "self_test.hpp"
 #include "nlohmann/json.hpp"
 #include "../io/loader.hpp"
 #include "../service/planner.hpp"
@@ -24,12 +30,17 @@
 #include "../service/search.hpp"
 #include "../app/demo_provider.hpp"
 #include "../app/transit_provider.hpp"
+#include "../app/full_provider.hpp"
+#include "../app/unified_search.hpp"
+#include "../places/place_index.hpp"
+#include "../transit/network.hpp"
 #include "../core/types.hpp"
 #include "imgui.h"
 #include "imgui_internal.h"
 #include "imgui-SFML.h"
 #include <SFML/Graphics.hpp>
 #include <algorithm>
+#include <chrono>
 #include <cmath>
 #include <cstdio>
 #include <cstring>
@@ -44,8 +55,11 @@ using namespace rotaist::gui;
 
 namespace {
 
-const float kPanelW = 420.f;
 const float kBottomH = 56.f;
+// Anlamlı en küçük pencere: arama alanları, harita ve güzergâh birlikte
+// kullanılabilir kalır. Daha küçük boyut kabul edilmez.
+const int kMinWinW = 900;
+const int kMinWinH = 620;
 
 std::string find_asset(const std::string& name) {
     for (const char* prefix : {"assets/", "../assets/", "../../assets/", "/usr/share/fonts/truetype/dejavu/"}) {
@@ -84,22 +98,43 @@ void setup_theme() {
     c[ImGuiCol_HeaderActive]    = ImVec4(0.961f, 0.620f, 0.043f, 1.f);
 }
 
+bool hex_color_im(const std::string& hex, ImVec4& out) {
+    if (hex.size() != 7 || hex[0] != '#') return false;
+    auto h2 = [](char c) {
+        if (c >= '0' && c <= '9') return c - '0';
+        if (c >= 'a' && c <= 'f') return c - 'a' + 10;
+        if (c >= 'A' && c <= 'F') return c - 'A' + 10;
+        return -1;
+    };
+    int v[6];
+    for (int i = 0; i < 6; ++i) {
+        v[i] = h2(hex[i + 1]);
+        if (v[i] < 0) return false;
+    }
+    out = ImVec4((v[0] * 16 + v[1]) / 255.f, (v[2] * 16 + v[3]) / 255.f,
+                 (v[4] * 16 + v[5]) / 255.f, 1.f);
+    return true;
+}
+
 ImVec4 line_color_im(const Network& net, const std::string& id) {
     int li = net.line_index(id);
     if (li >= 0) {
-        const std::string& hex = net.lines[li].color;
-        if (hex.size() == 7 && hex[0] == '#') {
-            auto h2 = [](char c) { return c <= '9' ? c - '0' : (c | 32) - 'a' + 10; };
-            return ImVec4((h2(hex[1]) * 16 + h2(hex[2])) / 255.f,
-                          (h2(hex[3]) * 16 + h2(hex[4])) / 255.f,
-                          (h2(hex[5]) * 16 + h2(hex[6])) / 255.f, 1.f);
-        }
+        ImVec4 c;
+        if (hex_color_im(net.lines[li].color, c)) return c;
     }
     if (id == "M1B" || id == "M1A") return ImVec4(0.90f, 0.19f, 0.20f, 1.f);
     if (id == "M4") return ImVec4(0.91f, 0.18f, 0.47f, 1.f);
     if (id == "M7") return ImVec4(0.47f, 0.25f, 0.75f, 1.f);
     if (id == "B1") return ImVec4(0.00f, 0.47f, 0.71f, 1.f);
     return ImVec4(0.70f, 0.72f, 0.75f, 1.f);
+}
+
+// Bacağın kendi kaynaklı rengi varsa o kullanılır (tam ağ); yoksa demo
+// ağının hat rengine, o da yoksa moda göre varsayılana düşülür.
+ImVec4 leg_color_im(const Network& net, const app::RouteLeg& leg) {
+    ImVec4 c;
+    if (hex_color_im(leg.color, c)) return c;
+    return line_color_im(net, leg.line);
 }
 
 std::string fmt1(double v) {
@@ -130,16 +165,50 @@ std::string place_lines(const app::PlaceInfo& p) {
     return p.line;
 }
 
+// İlçe boşsa baştaki " · " ayırıcısını yazma (tam ağda district boş).
+std::string place_meta(const app::PlaceInfo& p) {
+    const std::string lines = place_lines(p);
+    if (p.district.empty()) return lines;
+    if (lines.empty()) return p.district;
+    return p.district + " · " + lines;
+}
+
 struct SearchField {
     char buf[256] = "";
     bool open = false;
     int highlight = 0;
-    std::vector<app::SearchHit> hits;
+    int expanded_group = -1;      // aynı adlı durak grubu açık mı
+    std::vector<app::UnifiedEntry> hits;
+    std::string suggestion;        // "Bunu mu demek istediniz?"
     ImVec2 input_min{0, 0}, input_max{0, 0};
     ImVec2 popup_min{0, 0}, popup_max{0, 0};
 };
 
-float suggestion_row_height() { return ImGui::GetTextLineHeightWithSpacing() + 8.f; }
+std::string entry_short_lines(const app::UnifiedEntry& e) {
+    std::string s;
+    for (std::size_t i = 0; i < e.lines.size() && i < 3; ++i) {
+        if (!s.empty()) s += " · ";
+        s += e.lines[i];
+    }
+    if (e.line_overflow > 0) s += " · +" + std::to_string(e.line_overflow) + " hat";
+    return s;
+}
+
+const char* entry_icon(const app::UnifiedEntry& e) {
+    if (e.kind == app::UnifiedEntry::Kind::Stop) {
+        if (e.category == "Metro") return "M";
+        if (e.category == "Marmaray") return "M";
+        if (e.category == "Metrobüs") return "MB";
+        if (e.category == "Tramvay") return "T";
+        if (e.category == "Vapur") return "V";
+        if (e.category == "Otobüs") return "B";
+        return "D";
+    }
+    if (e.kind == app::UnifiedEntry::Kind::Address) return "A";
+    if (e.kind == app::UnifiedEntry::Kind::Street) return "S";
+    if (e.kind == app::UnifiedEntry::Kind::District) return "İ";
+    return "P";
+}
 
 } // namespace
 
@@ -147,8 +216,12 @@ int main(int argc, char** argv) {
     std::string data = "data", screenshot;
     int frames = 0, win_w = 1280, win_h = 800;
     bool want_demo = false, want_real = false, schematic = false;
-    bool headless = false, demo_card = false;
-    std::string demo_typing;
+    bool want_full = false, full_example = false;
+    bool headless = false, demo_card = false, self_test = false;
+    std::string demo_typing, search_query, from_query, to_query;
+    std::string from_name = "Harita noktası", to_name = "Harita noktası";
+    double from_lat = 0, from_lon = 0, to_lat = 0, to_lon = 0;
+    bool has_from_point = false, has_to_point = false;
     TileConfig tile_config;
     try {
         std::ifstream f("data/map_config.json");
@@ -173,10 +246,37 @@ int main(int argc, char** argv) {
         else if (a == "--height") win_h = std::stoi(next());
         else if (a == "--demo") want_demo = true;
         else if (a == "--real") want_real = true;
+        else if (a == "--full") want_full = true;
+        else if (a == "--full-example") { want_full = true; full_example = true; }
         else if (a == "--schematic") { schematic = true; want_demo = true; }
         else if (a == "--demo-card") demo_card = true;
         else if (a == "--demo-typing" && i + 1 < argc) demo_typing = std::string(argv[++i]);
+        // Otomatik görsel doğrulama: arama popup'ı ve konumdan konuma rota.
+        else if (a == "--search" && i + 1 < argc) search_query = std::string(argv[++i]);
+        else if (a == "--from-query" && i + 1 < argc) from_query = std::string(argv[++i]);
+        else if (a == "--to-query" && i + 1 < argc) to_query = std::string(argv[++i]);
+        else if (a == "--from-name" && i + 1 < argc) from_name = std::string(argv[++i]);
+        else if (a == "--to-name" && i + 1 < argc) to_name = std::string(argv[++i]);
+        else if (a == "--from-point" && i + 1 < argc) {
+            std::string v = argv[++i];
+            const std::size_t c = v.find(',');
+            if (c != std::string::npos) {
+                from_lat = std::stod(v.substr(0, c));
+                from_lon = std::stod(v.substr(c + 1));
+                has_from_point = true;
+            }
+        }
+        else if (a == "--to-point" && i + 1 < argc) {
+            std::string v = argv[++i];
+            const std::size_t c = v.find(',');
+            if (c != std::string::npos) {
+                to_lat = std::stod(v.substr(0, c));
+                to_lon = std::stod(v.substr(c + 1));
+                has_to_point = true;
+            }
+        }
         else if (a == "--headless") headless = true;
+        else if (a == "--self-test") self_test = true;
         else if (a == "--offline") tile_config.offline = true;
         else if (a == "--tile-url") tile_config.url = next();
         else if (a == "--tile-cache") tile_config.cache_dir = next();
@@ -207,19 +307,77 @@ int main(int argc, char** argv) {
     std::unique_ptr<app::TransitRouteProvider> real;
     if (real_ready) real = std::make_unique<app::TransitRouteProvider>(graph);
 
-    if (!demo && !real) {
-        std::cerr << "Ne demo ne gerçek MVP verisi yüklendi. Son hata: " << real_error << "\n";
+    // Çevrimdışı OSM yer/adres indeksi. Yoksa durak araması çalışmaya devam
+    // eder; yalnız yer/adres sonuçları görünmez ve durum açıkça yazılır.
+    places::PlaceIndex place_index;
+    std::string places_error;
+    const auto t_places = std::chrono::steady_clock::now();
+    const bool places_ready = place_index.load(data + "/places/places.tsv", &places_error);
+    if (places_ready) {
+        std::string districts_error;
+        place_index.load_stop_districts(data + "/places/stop_districts.tsv", &districts_error);
+    }
+    const double places_load_ms = std::chrono::duration<double, std::milli>(
+                                     std::chrono::steady_clock::now() - t_places).count();
+    std::cout << "Yer/adres indeksi: " << place_index.size() << " kayıt, "
+              << places_load_ms << " ms"
+              << (places_ready ? "" : " (yok)") << "\n";
+    if (!places_ready && !places_error.empty())
+        std::cerr << places_error << "\n";
+
+    // Tam İstanbul ağı: 22.737 durak / 1.192 hat. Yüklenemezse profil
+    // kullanılamaz kalır ve hata açıkça gösterilir (sessiz demo düşüşü yok).
+    transit::Network full_net;
+    std::string full_error;
+    bool full_ready = false;
+    try {
+        full_net = transit::Network::load(data + "/network/network.json", &full_error);
+        full_ready = full_net.ready();
+        if (!full_ready && full_error.empty())
+            full_error = "Ağ hazır değil (durak/hat/desen eksik).";
+    } catch (const std::exception& e) {
+        full_error = e.what();
+    }
+    std::unique_ptr<app::FullRouteProvider> full;
+    if (full_ready)
+        full = std::make_unique<app::FullRouteProvider>(full_net, full_error,
+                                                        places_ready ? &place_index : nullptr);
+
+    if (!demo && !real && !full) {
+        std::cerr << "Ne demo, ne gerçek MVP, ne tam ağ verisi yüklendi. Son hata: "
+                  << (full_error.empty() ? real_error : full_error) << "\n";
         return 1;
     }
 
-    app::Profile initial = real ? app::Profile::Real : app::Profile::Demo;
+    // Pencere açmadan gerçek olay yolunu sınayan öz-test.
+    if (self_test) {
+        if (!full) {
+            std::cerr << "Öz-test için tam ağ gerekli: " << full_error << "\n";
+            return 1;
+        }
+        return run_self_test(full_net, *full, find_asset("DejaVuSans.ttf"));
+    }
+
+    // Ana kullanım profili Tüm İstanbul'dur. Açık bayraklar bunu geçersiz kılar.
+    app::Profile initial = choose_initial_profile(full_ready, real_ready, demo_ready);
     if (want_demo && demo) initial = app::Profile::Demo;
     if (want_real && real) initial = app::Profile::Real;
     if (want_real && !real)
-        std::cerr << "Gerçek MVP verisi yüklenemedi; demo profiline geçiliyor. " << real_error << "\n";
+        std::cerr << "Gerçek MVP verisi yüklenemedi; seçili profil korunuyor. " << real_error << "\n";
+    if (want_full && full) initial = app::Profile::Full;
+    if (want_full && !full)
+        std::cerr << "Tüm İstanbul ağı yüklenemedi: " << full_error << "\n";
 
-    sf::RenderWindow window(sf::VideoMode(win_w, win_h), "RotaİST — Kent İçi Rota ve Hat Planlayıcı",
-                            sf::Style::Titlebar | sf::Style::Close | sf::Style::Resize);
+    win_w = std::max(kMinWinW, win_w);
+    win_h = std::max(kMinWinH, win_h);
+    // Pencere başlığı yalnız "RotaİST". SFML 2.6, std::string başlığı yerel kod
+    // sayfası sanır ve Türkçe İ bozulur; başlık UTF-8'den sf::String olarak
+    // kurulur, Windows başlık çubuğuna UTF-16 ile yazılır.
+    const std::string window_title_utf8 = "RotaİST";
+    sf::RenderWindow window(
+        sf::VideoMode(win_w, win_h),
+        sf::String::fromUtf8(window_title_utf8.begin(), window_title_utf8.end()),
+        sf::Style::Titlebar | sf::Style::Close | sf::Style::Resize);
     window.setFramerateLimit(60);
     if (!ImGui::SFML::Init(window)) { std::cerr << "ImGui başlatılamadı\n"; return 1; }
     if (headless) ImGui::GetIO().ConfigFlags |= ImGuiConfigFlags_NoMouseCursorChange;
@@ -244,22 +402,38 @@ int main(int argc, char** argv) {
     GuiState st;
     st.profile = initial;
     st.mode = initial == app::Profile::Real ? QueryMode::FewestStops : QueryMode::Fast;
-    app::RouteProvider* provider = initial == app::Profile::Real ? static_cast<app::RouteProvider*>(real.get())
-                                                                 : static_cast<app::RouteProvider*>(demo.get());
+    if (!full)
+        st.toast("Tüm İstanbul ağı yüklenemedi: " +
+                     (full_error.empty() ? std::string("veri yok") : full_error) +
+                     " — diğer profiller kullanılabilir.", true);
+
+    // Profil -> sağlayıcı eşlemesi tek yerde; GUI başka yerde tip seçmez.
+    auto provider_for = [&](app::Profile p) -> app::RouteProvider* {
+        switch (p) {
+            case app::Profile::Full: return full.get();
+            case app::Profile::Real: return real.get();
+            case app::Profile::Demo: return demo.get();
+        }
+        return nullptr;
+    };
+    app::RouteProvider* provider = provider_for(initial);
+    app::SearchCategory search_cat = app::SearchCategory::All;
 
     MapView schematic_map(net, sf_font);
     OsmMap osm(tile_config, sf_font);
     UnifiedMap umap(schematic_map, osm);
-    umap.set_style(initial == app::Profile::Real ? MapStyle::Osm : MapStyle::Schematic);
+    umap.set_style(initial == app::Profile::Demo ? MapStyle::Schematic : MapStyle::Osm);
 
-    // OSM ağ katmanı: yalnız doğrulanmış gerçek MVP kenarları.
-    std::vector<OsmStation> osm_stations;
-    std::vector<OsmLine> osm_lines;
+    // OSM ağ katmanı: yalnız doğrulanmış gerçek MVP kenarları. Tam ağın 22.737
+    // durağı her karede marker olarak çizilmez; tam profilde harita rota
+    // overlay'ini, rota duraklarını ve aktarma noktalarını gösterir.
+    std::vector<OsmStation> real_stations;
+    std::vector<OsmLine> real_lines;
     if (real) {
         for (std::size_t i = 0; i < graph.stations.size(); ++i) {
             const transit::Station& s = graph.stations[i];
-            osm_stations.push_back(OsmStation{static_cast<int>(i), s.id, s.name, s.line,
-                                              geo::world_from_wgs84(s.point)});
+            real_stations.push_back(OsmStation{static_cast<int>(i), s.id, s.name, s.line,
+                                               geo::world_from_wgs84(s.point)});
         }
         for (const transit::Edge& e : graph.edges) {
             if (e.kind != "ride" || e.shape.size() < 2) continue;
@@ -267,39 +441,106 @@ int main(int argc, char** argv) {
             line.id = e.line;
             line.mode = graph.stations[e.from].mode;
             for (const geo::GeoPoint& p : e.shape) line.points.push_back(geo::world_from_wgs84(p));
-            osm_lines.push_back(std::move(line));
+            real_lines.push_back(std::move(line));
         }
-        osm.set_network(std::move(osm_stations), std::move(osm_lines));
     }
+    // Tam ağın 22.737 durağı için hafif marker katmanı (isim kopyası yok).
+    std::vector<StopMarker> full_markers;
+    if (full) full_markers = build_full_markers(full_net);
+
+    if (initial == app::Profile::Real) osm.set_network(real_stations, real_lines);
+    else if (initial == app::Profile::Full) osm.set_stop_markers(full_markers);
 
     NetworkEditor ed(net);
     StopSearchService demo_search(net);
     SearchField from_field, to_field;
     int focus_request = 0;
     float itinerary_height = 220.f;
-    bool itinerary_expanded = true;
+    // Sonuç yokken alt panel boş alan kaplamaz; rota gelince açılır.
+    bool itinerary_expanded = false;
+    // Sağ panel genişliği pencereye uyumludur ve ayırıcıdan sürüklenebilir.
+    float panel_w = std::clamp((float)win_w * 0.34f, 330.f, 460.f);
+    bool show_layers = false;
+    std::uint32_t map_mode_mask = kAllTransitModes;
+    bool point_pending = false;
+    double pending_lat = 0, pending_lon = 0;
+
+    auto drop_result = [&]() {
+        st.clear_result();
+        umap.set_current(nullptr);
+        umap.clear_overlay();
+        umap.set_selected_leg(-1);
+    };
+
+    auto endpoint_of = [&](bool origin) {
+        app::RouteEndpoint e;
+        if (origin && st.origin >= 0) {
+            e.place = st.origin;
+            e.label = st.origin_label.empty() ? st.from_text : st.origin_label;
+        } else if (!origin && st.dest >= 0) {
+            e.place = st.dest;
+            e.label = st.dest_label.empty() ? st.to_text : st.dest_label;
+        } else if (origin && st.origin_has_point) {
+            e.has_point = true;
+            e.lat = st.origin_lat;
+            e.lon = st.origin_lon;
+            e.label = st.origin_label;
+            e.district = st.origin_district;
+        } else if (!origin && st.dest_has_point) {
+            e.has_point = true;
+            e.lat = st.dest_lat;
+            e.lon = st.dest_lon;
+            e.label = st.dest_label;
+            e.district = st.dest_district;
+        }
+        return e;
+    };
 
     auto recompute = [&](bool focus) {
+        // Başarısız istek eski rotayı haritada ve panelde bırakmaz.
+        auto fail = [&](const std::string& msg) {
+            st.toast(msg, true);
+            drop_result();
+            osm.set_selected_stops(st.origin, st.dest);
+        };
         const std::string blocker = st.compute_blocker();
-        if (!blocker.empty()) { st.toast(blocker, true); return; }
-        if (!provider->ready()) { st.toast(provider->error(), true); return; }
+        if (!blocker.empty()) { fail(blocker); return; }
+        if (!provider->ready()) { fail(provider->error()); return; }
+        // Hizmet deseni olmayan durakta graf araması yapılmaz.
+        if ((st.origin >= 0 && !provider->routable_place(st.origin)) ||
+            (st.dest >= 0 && !provider->routable_place(st.dest))) {
+            fail("Bu durak kaydında kullanılabilir servis deseni bulunamadı; "
+                 "bu nedenle rota hesaplanamıyor. Başka bir durak seçin.");
+            return;
+        }
         if (!provider->supports_mode(st.mode)) {
-            st.toast("Bu profil bu rota modunu desteklemiyor.", true);
+            fail("Bu profil bu rota modunu desteklemiyor.");
             return;
         }
         if (st.profile == app::Profile::Demo) {
             net.set_hour(st.hour);
             net.config.balanced = Weights{st.alpha, st.beta, st.gamma};
         }
+        // Tüm İstanbul: tarih/saat yalnız geçerli ISO tarihle uygulanır.
+        if (st.profile == app::Profile::Full && st.use_datetime &&
+            !valid_iso_date(st.service_date)) {
+            fail("Hizmet günü geçersiz — YYYY-MM-DD biçiminde girin.");
+            return;
+        }
         app::RouteOptions options;
         options.mode = st.mode;
         options.depart = (st.profile == app::Profile::Demo && st.timed)
                              ? (st.hour >= 0 ? st.hour : 480)
-                             : -1;
+                             : ((st.profile == app::Profile::Full && st.use_datetime)
+                                    ? (st.depart_min >= 0 ? st.depart_min : 480)
+                                    : -1);
         options.weights = Weights{st.alpha, st.beta, st.gamma};
         options.alternatives = 3;
-        st.routes = provider->routes(st.origin, st.dest, options);
+        if (st.profile == app::Profile::Full && st.use_datetime)
+            options.service_date = st.service_date;
+        st.routes = provider->routes_endpoints(endpoint_of(true), endpoint_of(false), options);
         st.has_result = true;
+        if (!st.routes.empty() && st.routes.front().found) itinerary_expanded = true;
         st.result_stale = false;
         st.selected_route = 0;
         st.selected_leg = -1;
@@ -309,48 +550,64 @@ int main(int argc, char** argv) {
             if (st.dest >= 0 && st.dest < static_cast<int>(net.stops.size()))
                 net.name_trie.record_usage(net.stops[st.dest].name);
         }
+        osm.set_selected_stops(st.origin, st.dest);
         const app::RouteResult* r = st.current();
+        umap.set_current(r);   // nullptr da yazılır; eski işaretçi kalmaz.
         if (r && r->found) {
-            umap.set_current(r);
             umap.set_overlay(r->overlay);
             umap.set_selected_leg(-1);
             if (focus) umap.focus_route(r->overlay);
         } else {
+            umap.set_selected_leg(-1);
             umap.clear_overlay();
         }
     };
 
-    auto pick = [&](SearchField& f, int place, bool is_origin) {
-        if (place < 0 || place >= provider->place_count()) return;
-        const app::PlaceInfo p = provider->place(place);
-        std::snprintf(f.buf, sizeof(f.buf), "%s", p.name.c_str());
-        if (is_origin) st.select_origin(place, p.name);
-        else st.select_dest(place, p.name);
-        if (st.profile == app::Profile::Demo) net.name_trie.record_usage(p.name);
+    auto refresh_point_pin = [&]() {
+        if (st.origin_has_point)
+            umap.set_selected_point(true, st.origin_lat, st.origin_lon, st.origin_label);
+        else if (st.dest_has_point)
+            umap.set_selected_point(true, st.dest_lat, st.dest_lon, st.dest_label);
+        else
+            umap.set_selected_point(false, 0, 0, "");
+    };
+
+    auto run_search = [&](const std::string& text, SearchField& f) {
+        f.hits.clear();
+        f.suggestion.clear();
+        f.expanded_group = -1;
+        if (text.empty()) return;
+        app::UnifiedSearch us(*provider, places_ready ? &place_index : nullptr);
+        app::UnifiedResults r = us.query(text, search_cat, 20);
+        f.hits = std::move(r.entries);
+        f.suggestion = std::move(r.suggestion);
+    };
+
+    auto pick = [&](SearchField& f, const app::UnifiedEntry& e, bool is_origin) {
+        if (e.is_stop_record()) {
+            if (e.stop < 0 || e.stop >= provider->place_count()) return;
+            const app::PlaceInfo p = provider->place(e.stop);
+            std::snprintf(f.buf, sizeof(f.buf), "%s", p.name.c_str());
+            if (is_origin) st.select_origin(e.stop, p.name);
+            else st.select_dest(e.stop, p.name);
+            if (!p.routable)
+                st.toast("\"" + p.name + "\" kaydında kullanılabilir servis deseni bulunamadı; "
+                         "bu nedenle rota hesaplanamıyor.", true);
+            if (st.profile == app::Profile::Demo) net.name_trie.record_usage(p.name);
+        } else {
+            const std::string label = e.title.empty() ? std::string("Haritadan seçilen konum") : e.title;
+            std::snprintf(f.buf, sizeof(f.buf), "%s", label.c_str());
+            if (is_origin) st.select_origin_point(e.lat, e.lon, label, e.district);
+            else st.select_dest_point(e.lat, e.lon, label, e.district);
+            umap.focus_point(e.lat, e.lon, 15.5);
+            umap.set_selected_point(true, e.lat, e.lon, label);
+        }
+        st.pending_place = -1;
+        osm.set_selected_stops(st.origin, st.dest);
+        refresh_point_pin();
+        drop_result();
         f.open = false;
         ImGui::ClearActiveID();
-    };
-
-    auto reset_fields = [&]() {
-        from_field = SearchField{};
-        to_field = SearchField{};
-        focus_request = 0;
-    };
-
-    auto apply_profile = [&](app::Profile p) {
-        if (p == st.profile) return;
-        if (p == app::Profile::Real && !real) { st.toast("Gerçek MVP verisi yüklenemedi.", true); return; }
-        if (p == app::Profile::Demo && !demo) { st.toast("Demo ağı yüklenemedi.", true); return; }
-        st.switch_profile(p);
-        provider = p == app::Profile::Real ? static_cast<app::RouteProvider*>(real.get())
-                                           : static_cast<app::RouteProvider*>(demo.get());
-        reset_fields();
-        umap.close_card();
-        umap.clear_overlay();
-        umap.set_style(p == app::Profile::Real ? MapStyle::Osm : MapStyle::Schematic);
-        if (p == app::Profile::Real) osm.reset();
-        else schematic_map.fit();
-        st.toast(std::string("Profil: ") + app::profile_label(p));
     };
 
     auto select_route = [&](int index) {
@@ -358,16 +615,35 @@ int main(int argc, char** argv) {
         st.selected_route = index;
         st.selected_leg = -1;
         const app::RouteResult* r = st.current();
+        umap.set_current(r);
         if (r && r->found) {
-            umap.set_current(r);
             umap.set_overlay(r->overlay);
             umap.set_selected_leg(-1);
             umap.focus_route(r->overlay);
+        } else {
+            umap.set_selected_leg(-1);
+            umap.clear_overlay();
         }
+        osm.set_selected_stops(st.origin, st.dest);
     };
 
     // ---- Başlangıç örnekleri ----
-    if (initial == app::Profile::Real && want_real && want_demo) {
+    if (initial == app::Profile::Full && full_example) {
+        // Kaynak veride gerçekten bulunan iki durak: Esenler (M1B) ve Göztepe (M4).
+        const int f = full_net.find_stop("METRO:M-M1B-S-H-I-05");
+        const int t = full_net.find_stop("METRO:M-M04-S-H-I-05");
+        if (f >= 0 && t >= 0) {
+            const app::PlaceInfo pf = provider->place(f), pt = provider->place(t);
+            st.select_origin(f, pf.name);
+            st.select_dest(t, pt.name);
+            std::snprintf(from_field.buf, sizeof(from_field.buf), "%s", pf.name.c_str());
+            std::snprintf(to_field.buf, sizeof(to_field.buf), "%s", pt.name.c_str());
+            recompute(true);
+            st.toast("Tam ağ örneği: Esenler → Göztepe (M1B + M4)");
+        } else {
+            st.toast("Tam ağ örneği için duraklar bulunamadı.", true);
+        }
+    } else if (initial == app::Profile::Real && want_real && want_demo) {
         const int f = graph.find_id("M1B:910860019");
         const int t = graph.find_id("M4:7706814160");
         if (f >= 0 && t >= 0) {
@@ -396,11 +672,60 @@ int main(int argc, char** argv) {
     if (!demo_typing.empty() && demo) {
         std::snprintf(from_field.buf, sizeof(from_field.buf), "%s", demo_typing.c_str());
         st.edit_origin_text(from_field.buf);
-        from_field.hits = provider->search(from_field.buf, 10);
+        {
+            app::UnifiedSearch us(*provider, places_ready ? &place_index : nullptr);
+            app::UnifiedResults r = us.query(from_field.buf, search_cat, 20);
+            from_field.hits = std::move(r.entries);
+            from_field.suggestion = std::move(r.suggestion);
+        }
         from_field.highlight = 0;
         from_field.open = true;
         focus_request = 1;
         schematic_map.close_card();
+    }
+    // Otomatik görsel doğrulama: arama popup'ı ve konumdan konuma rota.
+    if (!search_query.empty() && provider) {
+        std::snprintf(from_field.buf, sizeof(from_field.buf), "%s", search_query.c_str());
+        st.edit_origin_text(from_field.buf);
+        app::UnifiedSearch us(*provider, places_ready ? &place_index : nullptr);
+        app::UnifiedResults r = us.query(from_field.buf, search_cat, 20);
+        from_field.hits = std::move(r.entries);
+        from_field.suggestion = std::move(r.suggestion);
+        from_field.highlight = 0;
+        from_field.open = true;
+        focus_request = 1;
+        schematic_map.close_card();
+    }
+    auto resolve_text_endpoint = [&](const std::string& q, bool origin) {
+        if (q.empty()) return;
+        int picked = -1;
+        std::string label = q;
+        for (const app::SearchHit& h : provider->search(q, 10)) {
+            if (!h.routable) continue;
+            picked = h.place;
+            label = provider->place(h.place).name;
+            break;
+        }
+        if (picked < 0) return;
+        SearchField& f = origin ? from_field : to_field;
+        std::snprintf(f.buf, sizeof(f.buf), "%s", label.c_str());
+        if (origin) st.select_origin(picked, label);
+        else st.select_dest(picked, label);
+    };
+    resolve_text_endpoint(from_query, true);
+    resolve_text_endpoint(to_query, false);
+    if (has_from_point) {
+        st.select_origin_point(from_lat, from_lon, from_name);
+        std::snprintf(from_field.buf, sizeof(from_field.buf), "%s", from_name.c_str());
+    }
+    if (has_to_point) {
+        st.select_dest_point(to_lat, to_lon, to_name);
+        std::snprintf(to_field.buf, sizeof(to_field.buf), "%s", to_name.c_str());
+    }
+    if (!from_query.empty() || !to_query.empty() || has_from_point || has_to_point) {
+        if (has_from_point || has_to_point)
+            umap.focus_point(has_from_point ? from_lat : to_lat, has_from_point ? from_lon : to_lon, 12.5);
+        recompute(true);
     }
     if (demo_card && demo) {
         int s = demo_search.resolve_exact("Kadıköy");
@@ -408,11 +733,21 @@ int main(int argc, char** argv) {
     }
 
     float map_height = std::max(1.f, (float)win_h - kBottomH - itinerary_height);
-    float map_width = std::max(1.f, (float)win_w - kPanelW);
+    float map_width = std::max(1.f, (float)win_w - panel_w);
     umap.set_rect(0, 0, map_width, map_height);
-    if (initial == app::Profile::Real) osm.reset(); else schematic_map.fit();
+    if (initial != app::Profile::Demo) {
+        // Başlangıç örneği hesaplandıysa kadraj rotaya sığdırılır; yoksa İstanbul.
+        const app::RouteResult* r = st.current();
+        if (r && r->found) umap.focus_route(r->overlay);
+        else osm.reset();
+    } else {
+        schematic_map.fit();
+    }
 
     sf::Clock clock;
+    sf::Clock draw_clock;
+    double draw_ms_sum = 0.0;
+    int draw_samples = 0;
     int frame = 0;
     bool running = true;
     while (running && window.isOpen()) {
@@ -431,15 +766,18 @@ int main(int argc, char** argv) {
                     if (e.key.code == sf::Keyboard::Up) { f->highlight = (f->highlight + n - 1) % n; continue; }
                     if (e.key.code == sf::Keyboard::Down) { f->highlight = (f->highlight + 1) % n; continue; }
                     if (e.key.code == sf::Keyboard::Return) {
-                        pick(*f, f->hits[f->highlight].place, f == &from_field);
+                        pick(*f, f->hits[static_cast<std::size_t>(f->highlight)], f == &from_field);
                         continue;
                     }
                 }
             }
             ImGui::SFML::ProcessEvent(window, e);
             if (e.type == sf::Event::Resized) {
-                win_w = static_cast<int>(e.size.width);
-                win_h = static_cast<int>(e.size.height);
+                win_w = std::max(kMinWinW, static_cast<int>(e.size.width));
+                win_h = std::max(kMinWinH, static_cast<int>(e.size.height));
+                if (static_cast<int>(e.size.width) < kMinWinW ||
+                    static_cast<int>(e.size.height) < kMinWinH)
+                    window.setSize(sf::Vector2u((unsigned)win_w, (unsigned)win_h));
                 window.setView(sf::View(sf::FloatRect(0.f, 0.f, (float)win_w, (float)win_h)));
             }
             if (e.type == sf::Event::Closed) running = false;
@@ -462,12 +800,25 @@ int main(int argc, char** argv) {
                         const app::PlaceInfo p = provider->place(act.stop);
                         st.select_origin(act.stop, p.name);
                         std::snprintf(from_field.buf, sizeof(from_field.buf), "%s", p.name.c_str());
+                        osm.set_selected_stops(st.origin, st.dest);
+                        refresh_point_pin();
+                        drop_result();
                     }
                 } else if (act.type == MapAction::SetDest) {
                     if (act.stop >= 0 && act.stop < provider->place_count()) {
                         const app::PlaceInfo p = provider->place(act.stop);
                         st.select_dest(act.stop, p.name);
                         std::snprintf(to_field.buf, sizeof(to_field.buf), "%s", p.name.c_str());
+                        osm.set_selected_stops(st.origin, st.dest);
+                        refresh_point_pin();
+                        drop_result();
+                    }
+                } else if (act.type == MapAction::SelectLeg) {
+                    // Harita -> panel: tıklanan rota bacağı panelde seçilir.
+                    if (act.leg >= 0 && st.has_result && st.current()) {
+                        st.select_leg(act.leg);
+                        umap.set_selected_leg(act.leg);
+                        st.toast("Rota bacağı seçildi: " + std::to_string(act.leg + 1));
                     }
                 } else if (act.type == MapAction::ToggleSegment && st.profile == app::Profile::Demo) {
                     const RideEdge& re = net.rides[act.ride];
@@ -494,6 +845,13 @@ int main(int argc, char** argv) {
                     } catch (const std::exception& ex) { st.toast(ex.what(), true); }
                 } else if (act.type == MapAction::OpenStation) {
                     st.pending_place = act.stop;
+                    point_pending = false;
+                } else if (act.type == MapAction::PickPoint) {
+                    st.pending_place = -1;
+                    point_pending = true;
+                    pending_lat = act.lat;
+                    pending_lon = act.lon;
+                    st.toast("Haritadan konum seçildi — başlangıç veya varış yapın.");
                 }
             }
         }
@@ -502,8 +860,9 @@ int main(int argc, char** argv) {
         const float panel_height = itinerary_expanded
                                        ? std::min(itinerary_height, std::max(80.f, (float)win_h - kBottomH - 180.f))
                                        : 66.f;
+        panel_w = std::clamp(panel_w, 320.f, std::max(320.f, std::min(560.f, (float)win_w - 420.f)));
         map_height = std::max(1.f, (float)win_h - kBottomH - panel_height);
-        map_width = std::max(1.f, (float)win_w - kPanelW);
+        map_width = std::max(1.f, (float)win_w - panel_w);
         umap.set_rect(0, 0, map_width, map_height);
         umap.update(delta.asSeconds(), st);
         for (std::size_t i = 0; i < st.toasts.size();) {
@@ -516,7 +875,10 @@ int main(int argc, char** argv) {
 
         // ---- Harita ----
         window.clear(sf::Color(15, 20, 27));
+        draw_clock.restart();
         umap.draw(window, st);
+        draw_ms_sum += draw_clock.restart().asMilliseconds();
+        ++draw_samples;
 
         ImGui::SetNextWindowPos(ImVec2(12, 12), ImGuiCond_Always);
         ImGui::SetNextWindowBgAlpha(0.95f);
@@ -525,15 +887,17 @@ int main(int argc, char** argv) {
                      ImGuiWindowFlags_NoSavedSettings | ImGuiWindowFlags_NoFocusOnAppearing | ImGuiWindowFlags_NoNav);
         ImGui::Text("%s", app::profile_label(st.profile));
         ImGui::PushTextWrapPos(std::max(30.f, map_width - 56.f));
-        ImGui::TextDisabled("%s", provider->scope_note().c_str());
-        if (st.profile == app::Profile::Real)
-            ImGui::TextDisabled("%s · z%.1f", umap.status().c_str(), umap.zoom());
+        // Teknik kayıt sayıları ana ekranı kaplamaz; Gelişmiş bölümünde ve alt
+        // çubukta görünür. Burada yalnız ölçek/zoom bilgisi kalır.
+        if (st.profile == app::Profile::Demo)
+            ImGui::TextDisabled("Şematik · z%.1f", umap.zoom());
         else
-            ImGui::TextDisabled("Şematik · %zu durak · %zu hat", net.stops.size(), net.lines.size());
+            ImGui::TextDisabled("z%.1f", umap.zoom());
         ImGui::PopTextWrapPos();
         ImGui::End();
 
-        ImGui::SetNextWindowPos(ImVec2(12, 118), ImGuiCond_Always);
+        // Zoom kontrolleri harita bilgi kutusuyla çakışmasın: sağ üst köşe.
+        ImGui::SetNextWindowPos(ImVec2(std::max(12.f, map_width - 170.f), 12.f), ImGuiCond_Always);
         ImGui::SetNextWindowBgAlpha(0.85f);
         ImGui::Begin("##zoom", nullptr, ImGuiWindowFlags_NoDecoration | ImGuiWindowFlags_AlwaysAutoResize |
                      ImGuiWindowFlags_NoSavedSettings | ImGuiWindowFlags_NoFocusOnAppearing | ImGuiWindowFlags_NoNav);
@@ -554,35 +918,79 @@ int main(int argc, char** argv) {
             if (r && r->found) umap.focus_route(r->overlay);
             else umap.fit();
         }
-        if (st.profile == app::Profile::Real) {
-            ImGui::Checkbox("İstasyonlar", &osm.markers);
-            ImGui::Checkbox("Ağ çizgileri", &osm.show_network);
+        if (st.profile != app::Profile::Demo) {
+            if (ImGui::Button("Katmanlar")) show_layers = !show_layers;
+            if (show_layers) {
+                // Kullanıcı kontrolünde sekiz tür var (Otobüs katmanı yok).
+                ImGui::BeginChild("##layers", ImVec2(150.f, 250.f), true);
+                struct LayerRow { const char* label; std::uint32_t bit; };
+                const LayerRow rows[] = {
+                    {"Metro", ModeMetro}, {"Marmaray", ModeMarmaray},
+                    {"Metrobüs", ModeMetrobus}, {"Tramvay", ModeTram},
+                    {"Vapur", ModeFerry}, {"Füniküler", ModeFunicular},
+                    {"Teleferik", ModeCableCar}, {"Havalimanı", ModeAirportBus},
+                };
+                for (const LayerRow& row : rows) {
+                    bool on = (map_mode_mask & row.bit) != 0;
+                    if (ImGui::Checkbox(row.label, &on))
+                        map_mode_mask = on ? (map_mode_mask | row.bit)
+                                           : (map_mode_mask & ~row.bit);
+                }
+                if (ImGui::SmallButton("Tümünü aç")) map_mode_mask = kAllTransitModes;
+                ImGui::EndChild();
+            }
+            if (st.profile == app::Profile::Real)
+                ImGui::Checkbox("Ağ çizgileri", &osm.show_network);
         }
+        osm.set_mode_mask(map_mode_mask);
         ImGui::End();
 
+        // ---- Panel ayırıcısı (sürüklenebilir, saydam) ----
+        // Boşluk siyah bir şerit değildir: harita panel kenarına kadar çizilir,
+        // ayırıcı yalnız 1 px ince çizgi ve 5 px sürükleme alanıdır.
+        ImGui::SetNextWindowPos(ImVec2(win_w - panel_w - 5.f, 0), ImGuiCond_Always);
+        ImGui::SetNextWindowSize(ImVec2(5.f, map_height), ImGuiCond_Always);
+        ImGui::PushStyleVar(ImGuiStyleVar_WindowPadding, ImVec2(0, 0));
+        ImGui::PushStyleColor(ImGuiCol_WindowBg, ImVec4(0, 0, 0, 0));
+        ImGui::PushStyleColor(ImGuiCol_Border, ImVec4(0, 0, 0, 0));
+        ImGui::Begin("##splitter", nullptr, ImGuiWindowFlags_NoDecoration | ImGuiWindowFlags_NoMove |
+                     ImGuiWindowFlags_NoSavedSettings | ImGuiWindowFlags_NoBringToFrontOnFocus);
+        ImGui::InvisibleButton("##drag", ImVec2(5.f, std::max(1.f, map_height)));
+        ImGui::GetWindowDrawList()->AddLine(
+            ImVec2(win_w - panel_w - 1.f, 0.f), ImVec2(win_w - panel_w - 1.f, map_height),
+            ImGui::GetColorU32(ImGuiCol_Separator), 1.f);
+        if (ImGui::IsItemActive())
+            panel_w = std::clamp((float)win_w - ImGui::GetIO().MousePos.x, 320.f,
+                                 std::max(320.f, std::min(560.f, (float)win_w - 420.f)));
+        if (ImGui::IsItemHovered() || ImGui::IsItemActive())
+            ImGui::SetMouseCursor(ImGuiMouseCursor_ResizeEW);
+        ImGui::End();
+        ImGui::PopStyleColor(2);
+        ImGui::PopStyleVar();
+
         // ---- Sağ panel ----
-        ImGui::SetNextWindowPos(ImVec2(win_w - kPanelW, 0), ImGuiCond_Always);
-        ImGui::SetNextWindowSize(ImVec2(kPanelW, map_height), ImGuiCond_Always);
+        // Sol iç boşluk 12 px: metin kırpılmaz, harita ile panel arasında
+        // gereksiz geniş koyu şerit oluşmaz.
+        ImGui::SetNextWindowPos(ImVec2(win_w - panel_w, 0), ImGuiCond_Always);
+        ImGui::SetNextWindowSize(ImVec2(panel_w, map_height), ImGuiCond_Always);
+        ImGui::PushStyleVar(ImGuiStyleVar_WindowPadding, ImVec2(12, 14));
         ImGui::Begin("Rota Planla", nullptr, ImGuiWindowFlags_NoTitleBar | ImGuiWindowFlags_NoCollapse |
                      ImGuiWindowFlags_NoResize | ImGuiWindowFlags_NoMove | ImGuiWindowFlags_NoSavedSettings |
-                     ImGuiWindowFlags_NoBringToFrontOnFocus);
+                     ImGuiWindowFlags_AlwaysVerticalScrollbar | ImGuiWindowFlags_NoBringToFrontOnFocus);
 
         ImGui::PushFont(font_title);
         ImGui::Text("Rota Planla");
         ImGui::PopFont();
 
-        const float half = (ImGui::GetContentRegionAvail().x - 4.f) / 2.f;
-        const bool real_active = st.profile == app::Profile::Real;
-        if (real_active) ImGui::PushStyleColor(ImGuiCol_Button, ImVec4(0.961f, 0.620f, 0.043f, 1.f));
-        if (ImGui::Button("Gerçek MVP", ImVec2(half, 30)) && real) apply_profile(app::Profile::Real);
-        if (real_active) ImGui::PopStyleColor();
-        ImGui::SameLine();
-        if (!real_active) ImGui::PushStyleColor(ImGuiCol_Button, ImVec4(0.961f, 0.620f, 0.043f, 1.f));
-        if (ImGui::Button("Demo ağı", ImVec2(half, 30)) && demo) apply_profile(app::Profile::Demo);
-        if (!real_active) ImGui::PopStyleColor();
+        // Profil seçici kullanıcı arayüzünde yok: normal kullanım her zaman
+        // Tüm İstanbul. Diğer sağlayıcılar CLI bayraklarıyla korunur.
+        if (!full)
+            ImGui::TextColored(ImVec4(0.94f, 0.27f, 0.27f, 1.f),
+                               "Tüm İstanbul ağı kullanılamıyor: %s",
+                               full_error.empty() ? "veri yok" : full_error.c_str());
         ImGui::Spacing();
 
-        // Ortak arama alanları: aktif sağlayıcının yer indeksleri kullanılır.
+        // Ortak arama alanları: durak + OSM yer/adres aynı akıllı arama.
         auto draw_field = [&](SearchField& f, const char* label, bool is_origin) {
             ImGui::PushID(label);
             ImGui::TextDisabled("%s", label);
@@ -596,13 +1004,19 @@ int main(int argc, char** argv) {
             f.input_max = ImGui::GetItemRectMax();
             const bool active = ImGui::IsItemActive();
             ImGui::SameLine();
-            if (ImGui::SmallButton("✕")) { f.buf[0] = '\0'; changed = true; }
+            if (ImGui::SmallButton("✕")) {
+                f.buf[0] = '\0';
+                changed = true;
+                if (is_origin) st.edit_origin_text(""); else st.edit_dest_text("");
+                drop_result();
+            }
             if (changed) {
                 if (is_origin) st.edit_origin_text(f.buf); else st.edit_dest_text(f.buf);
-                f.hits = provider->search(f.buf, 10);
+                run_search(f.buf, f);
                 f.highlight = 0;
                 f.open = f.buf[0] != '\0' && active;
                 if (f.open) (is_origin ? to_field : from_field).open = false;
+                drop_result();
             }
             if (active) {
                 if (ImGui::IsKeyPressed(ImGuiKey_Tab)) focus_request = is_origin ? 2 : 1;
@@ -612,8 +1026,15 @@ int main(int argc, char** argv) {
                     else if (ImGui::IsKeyPressed(ImGuiKey_DownArrow) && !f.hits.empty())
                         f.highlight = (f.highlight + 1) % (int)f.hits.size();
                     else if (ImGui::IsKeyPressed(ImGuiKey_Enter) || ImGui::IsKeyPressed(ImGuiKey_KeypadEnter)) {
-                        if (!f.hits.empty()) pick(f, f.hits[f.highlight].place, is_origin);
-                        else if (st.can_compute()) recompute(true);
+                        if (!f.hits.empty()) {
+                            const app::UnifiedEntry& e = f.hits[static_cast<std::size_t>(f.highlight)];
+                            if (e.group_count > 1 && f.expanded_group != f.highlight)
+                                f.expanded_group = f.highlight;   // grup üyeleri açılır
+                            else
+                                pick(f, e, is_origin);
+                        } else if (st.can_compute()) {
+                            recompute(true);
+                        }
                     } else if (ImGui::IsKeyPressed(ImGuiKey_Escape)) {
                         f.open = false;
                     }
@@ -621,18 +1042,39 @@ int main(int argc, char** argv) {
                     if (st.can_compute()) recompute(true);
                 }
             }
-            const int sel = is_origin ? st.origin : st.dest;
-            if (sel >= 0 && sel < provider->place_count()) {
-                const app::PlaceInfo p = provider->place(sel);
-                ImGui::TextColored(ImVec4(0.13f, 0.78f, 0.37f, 1.f), "✓ %s", p.name.c_str());
-                ImGui::SameLine();
-                ImGui::TextDisabled("· %s · %s", p.district.c_str(), place_lines(p).c_str());
+            // Seçili uç: gerçek durak veya konum.
+            if ((is_origin ? st.origin_ready() : st.dest_ready())) {
+                if (is_origin ? st.origin_has_point : st.dest_has_point) {
+                    const std::string& lbl = is_origin ? st.origin_label : st.dest_label;
+                    const std::string& dist = is_origin ? st.origin_district : st.dest_district;
+                    ImGui::TextColored(ImVec4(0.96f, 0.62f, 0.04f, 1.f), "◉ %s", lbl.c_str());
+                    ImGui::TextDisabled("%s%s", dist.empty() ? "Haritadan seçilen konum" : dist.c_str(),
+                                        " · yürüme bağlantısı tahmini");
+                } else {
+                    const int sel = is_origin ? st.origin : st.dest;
+                    if (sel >= 0 && sel < provider->place_count()) {
+                        const app::PlaceInfo p = provider->place(sel);
+                        const ImVec4 sel_color = p.routable ? ImVec4(0.13f, 0.78f, 0.37f, 1.f)
+                                                            : ImVec4(0.94f, 0.45f, 0.27f, 1.f);
+                        ImGui::PushTextWrapPos(ImGui::GetCursorPosX() + ImGui::GetContentRegionAvail().x);
+                        ImGui::TextColored(sel_color, "%s %s", p.routable ? "✓" : "⚠", p.name.c_str());
+                        if (p.routable) {
+                            const std::string meta = place_meta(p);
+                            if (!meta.empty()) ImGui::TextDisabled("%s", meta.c_str());
+                        } else {
+                            ImGui::TextDisabled("kullanılabilir servis deseni yok — rotalanamaz");
+                        }
+                        ImGui::PopTextWrapPos();
+                    }
+                }
             } else if (f.buf[0] != '\0') {
                 ImGui::TextDisabled("Seçim yok — listeden seçin (↑↓ + Enter)");
             }
             ImGui::PopID();
         };
 
+        // Kategori düğmeleri yok: birleşik arama her zaman bütün kategorilerde
+        // çalışır (SearchCategory::All).
         draw_field(from_field, "NEREDEN", true);
         if (ImGui::Button("⇅ Başlangıç ⇄ Varış")) {
             st.swap_selection();
@@ -643,48 +1085,52 @@ int main(int argc, char** argv) {
         draw_field(to_field, "NEREYE", false);
         ImGui::Spacing();
 
-        if (st.profile == app::Profile::Real) {
-            if (real) {
-                const RealPanelAction action = draw_real_profile_panel(st, *real);
-                if (action.compute) recompute(true);
-            } else {
-                ImGui::TextColored(ImVec4(0.94f, 0.27f, 0.27f, 1.f), "Gerçek MVP verisi yok.");
-            }
-        } else {
-            ImGui::PushFont(font_title);
-            ImGui::Text("%s", app::profile_label(st.profile));
-            ImGui::PopFont();
-            ImGui::TextWrapped("%s", provider->scope_note().c_str());
-            ImGui::TextDisabled("%s", provider->data_note().c_str());
+        // Tarih ve kalkış saati arayüzü yok: rota tarihsiz yaklaşık planlanır.
+        // Arka plandaki tarih/takvim/sefer kodu (route_dates.hpp, service_date,
+        // sağlayıcı schedule_note) test ve CLI için korunur.
 
-            struct ModeChip { const char* label; QueryMode mode; };
-            const ModeChip chips[] = {{"Hızlı", QueryMode::Fast}, {"Az Akt.", QueryMode::FewestTransfers},
-                                      {"Dengeli", QueryMode::Balanced}, {"Konfor", QueryMode::Comfort},
-                                      {"Az Durak", QueryMode::FewestStops}};
-            const float chip_w = (ImGui::GetContentRegionAvail().x - 4 * 4) / 5;
-            for (int i = 0; i < 5; ++i) {
-                const bool chip_active = st.mode == chips[i].mode;
-                if (chip_active) {
-                    ImGui::PushStyleColor(ImGuiCol_Button, ImVec4(0.961f, 0.620f, 0.043f, 1.f));
-                    ImGui::PushStyleColor(ImGuiCol_Text, ImVec4(0.07f, 0.09f, 0.11f, 1.f));
+        // Panel üç profilde de aynı ortak sözleşmeyi kullanır: rota modu
+        // düğmeleri ve "Rota Bul" arama alanlarının hemen altındadır.
+        {
+            const ProfilePanelAction action = draw_profile_panel(st, *provider);
+            if (action.mode_changed && st.profile == app::Profile::Demo) {
+                if (st.mode == QueryMode::Balanced) {
+                    st.alpha = net.config.balanced.time; st.beta = net.config.balanced.transfer;
+                    st.gamma = net.config.balanced.congestion;
                 }
-                if (ImGui::Button(chips[i].label, ImVec2(chip_w, 28))) {
-                    st.mode = chips[i].mode;
-                    if (st.mode == QueryMode::Balanced) {
-                        st.alpha = net.config.balanced.time; st.beta = net.config.balanced.transfer;
-                        st.gamma = net.config.balanced.congestion;
-                    }
-                    if (st.mode == QueryMode::Comfort) {
-                        st.alpha = net.config.comfort.time; st.beta = net.config.comfort.transfer;
-                        st.gamma = net.config.comfort.congestion;
-                    }
-                    if (st.has_result) recompute(false);
+                if (st.mode == QueryMode::Comfort) {
+                    st.alpha = net.config.comfort.time; st.beta = net.config.comfort.transfer;
+                    st.gamma = net.config.comfort.congestion;
                 }
-                if (chip_active) ImGui::PopStyleColor(2);
-                if (i < 4) ImGui::SameLine(0, 4);
             }
-            ImGui::Spacing();
+            if (action.mode_changed && st.has_result) recompute(false);
+            if (action.compute) recompute(true);
+        }
 
+        // Gelişmiş görünüm: teknik sayaçlar ve veri notları varsayılan olarak
+        // kapalıdır; ana ekranı doldurmaz.
+        if (ImGui::CollapsingHeader("Gelişmiş görünüm ve veri")) {
+            ImGui::Checkbox("Durak işaretleri", &osm.markers);
+            if (st.profile != app::Profile::Demo) {
+                ImGui::TextDisabled("Harita z%.1f · görünür %zu durak · %zu işaret",
+                                    umap.zoom(), osm.draw_stats().filtered_stops,
+                                    osm.draw_stats().drawn_markers);
+            }
+            ImGui::TextDisabled("Yer/adres paketi: %zu kayıt", place_index.size());
+            if (!places_ready) {
+                ImGui::TextColored(ImVec4(0.96f, 0.62f, 0.04f, 1.f),
+                                   "Yer/adres verisi yok: durak araması çalışır, adres araması görünmez.");
+            }
+            const std::string quality = provider->quality_note();
+            const std::string data_note = provider->data_note();
+            ImGui::PushTextWrapPos(0.f);
+            if (!quality.empty()) ImGui::TextDisabled("%s", quality.c_str());
+            if (!data_note.empty()) ImGui::TextDisabled("%s", data_note.c_str());
+            ImGui::PopTextWrapPos();
+        }
+
+        // Demo ağına özgü ek kontroller (ağırlıklar, seferli mod).
+        if (st.profile == app::Profile::Demo) {
             bool wchanged = false;
             if (ImGui::CollapsingHeader("Gelişmiş ayarlar")) {
                 ImGui::TextDisabled("Süre ağırlığı: %.1f", st.alpha);
@@ -697,29 +1143,42 @@ int main(int argc, char** argv) {
             }
             if (ImGui::Checkbox("Seferli mod (beklemeler dahil)", &st.timed)) st.mark_stale();
             ImGui::Spacing();
-
-            ImGui::PushStyleColor(ImGuiCol_Button, ImVec4(0.961f, 0.620f, 0.043f, 1.f));
-            ImGui::PushStyleColor(ImGuiCol_Text, ImVec4(0.07f, 0.09f, 0.11f, 1.f));
-            ImGui::PushStyleColor(ImGuiCol_ButtonHovered, ImVec4(1.f, 0.72f, 0.15f, 1.f));
-            if (ImGui::Button("Rota Bul", ImVec2(-1, 40))) recompute(true);
-            ImGui::PopStyleColor(3);
-            if (!st.can_compute()) ImGui::TextDisabled("%s", st.compute_blocker().c_str());
         }
 
-        // Alternatif sekmeleri (iki profil için ortak model).
+        // Alternatif rota bacağı seçimi haritadan da yapılabilir.
+
+        // Alternatif rotalar: süre, aktarma, yürüme ve hat özeti birlikte.
         if (st.has_result && st.routes.size() > 1) {
             ImGui::Spacing();
+            ImGui::TextDisabled("Alternatif rotalar");
             for (std::size_t i = 0; i < st.routes.size(); ++i) {
-                char lbl[32]; std::snprintf(lbl, sizeof(lbl), "Rota %d", (int)i + 1);
-                const bool active = (int)i == st.selected_route;
-                if (active) ImGui::PushStyleColor(ImGuiCol_Button, ImVec4(0.13f, 0.17f, 0.22f, 1.f));
-                if (ImGui::Button(lbl)) select_route((int)i);
-                if (active) ImGui::PopStyleColor();
-                if (i + 1 < st.routes.size()) ImGui::SameLine();
+                const app::RouteResult& r = st.routes[i];
+                std::string lines;
+                int walk_m = 0;
+                for (const app::RouteLeg& leg : r.legs) {
+                    if (leg.walk || leg.transfer) walk_m += leg.walk_m;
+                    if (leg.walk || leg.transfer || leg.line.empty()) continue;
+                    if (lines.find(leg.line) != std::string::npos) continue;
+                    if (!lines.empty()) lines += " → ";
+                    lines += leg.line;
+                }
+                std::string label;
+                if (!r.found) {
+                    label = "Rota " + std::to_string(i + 1) + " · bulunamadı";
+                } else {
+                    label = std::string(i == 0 ? "En iyi" : "Alternatif") + " · " + lines;
+                    if (r.time_known) label += " · " + fmt1(known_total_time(r)) + " dk";
+                    else label += " · süre bilinmiyor";
+                    label += " · " + std::to_string(r.transfers) + " aktarma";
+                    if (walk_m > 0) label += " · " + std::to_string(walk_m) + " m yürüme";
+                    if (r.time_estimated) label += " · tahmini";
+                }
+                if (ImGui::Selectable(label.c_str(), static_cast<int>(i) == st.selected_route))
+                    select_route(static_cast<int>(i));
             }
         }
 
-        // Arama önerileri: panelin akışını bozmadan en son çizilen alt pencereler.
+        // Arama önerileri: iki satırlı, taşmayan kartlar; kendi kaydırması vardır.
         auto draw_popup = [&](SearchField& f, bool is_origin) {
             if (!f.open) return;
             if (ImGui::IsMouseClicked(ImGuiMouseButton_Left)) {
@@ -731,60 +1190,115 @@ int main(int argc, char** argv) {
                     f.open = false;
             }
             if (!f.open) return;
-            const float row_h = suggestion_row_height();
-            const float rows = f.hits.empty() ? 1.f : std::min(10.f, (float)f.hits.size());
-            const float w = std::min(f.input_max.x + 34.f, (float)win_w - 12.f) - f.input_min.x;
-            const float h = rows * (row_h + 2.f) + 16.f;
+            auto fit_text = [](const std::string& text, float max_w) {
+                if (ImGui::CalcTextSize(text.c_str()).x <= max_w) return text;
+                std::string s = text;
+                while (!s.empty() && ImGui::CalcTextSize((s + "…").c_str()).x > max_w) {
+                    std::size_t start = s.size() - 1;
+                    while (start > 0 && (static_cast<unsigned char>(s[start]) & 0xC0) == 0x80) --start;
+                    s.erase(start);
+                }
+                return s + "…";
+            };
+            const float row_h = 44.f;
+            const int base_rows = static_cast<int>(f.hits.size());
+            int extra = 0;
+            if (f.expanded_group >= 0 && f.expanded_group < base_rows)
+                extra = static_cast<int>(f.hits[static_cast<std::size_t>(f.expanded_group)].members.size());
+            const float need_rows = static_cast<float>(std::max(1, base_rows) + extra + (f.suggestion.empty() ? 0 : 1));
+            const float panel_w = ImGui::GetWindowSize().x;
+            float w = std::min(std::max(300.f, f.input_max.x - f.input_min.x + 20.f), panel_w - 24.f);
+            w = std::max(240.f, w);
+            const float h = std::min(340.f, need_rows * row_h + (f.suggestion.empty() ? 0.f : 22.f) + 12.f);
+            const bool up = (win_h - kBottomH - f.input_max.y) < h + 24.f && f.input_min.y > h + 24.f;
+            const float x = std::clamp(f.input_min.x, 8.f, std::max(8.f, (float)win_w - w - 8.f));
+            const float y = up ? std::max(8.f, f.input_min.y - h - 4.f) : f.input_max.y + 4.f;
             const ImVec2 saved_cursor = ImGui::GetCursorScreenPos();
-            ImGui::SetCursorScreenPos(ImVec2(f.input_min.x, f.input_max.y + 3));
+            ImGui::SetCursorScreenPos(ImVec2(x, y));
             ImGui::PushStyleVar(ImGuiStyleVar_ChildRounding, 6.f);
             ImGui::PushStyleVar(ImGuiStyleVar_ChildBorderSize, 1.f);
             ImGui::PushStyleVar(ImGuiStyleVar_WindowPadding, ImVec2(6, 6));
-            ImGui::PushStyleVar(ImGuiStyleVar_ItemSpacing, ImVec2(8, 0));
+            ImGui::PushStyleVar(ImGuiStyleVar_ItemSpacing, ImVec2(0, 2));
             ImGui::PushStyleColor(ImGuiCol_ChildBg, ImVec4(0.098f, 0.129f, 0.169f, 1.f));
             ImGui::PushStyleColor(ImGuiCol_Border, ImVec4(0.961f, 0.620f, 0.043f, 0.55f));
             ImGui::BeginChild(is_origin ? "##sug_from" : "##sug_to", ImVec2(w, h), true,
-                              ImGuiWindowFlags_NoScrollbar | ImGuiWindowFlags_NoScrollWithMouse);
-            if (f.hits.empty()) {
-                ImGui::TextDisabled("Bu aramayla eşleşen yer bulunamadı");
-            } else {
-                for (std::size_t i = 0; i < f.hits.size(); ++i) {
-                    const app::SearchHit& hit = f.hits[i];
-                    const app::PlaceInfo p = provider->place(hit.place);
-                    const bool sel = (int)i == f.highlight;
-                    ImGui::PushID((int)i);
-                    const ImVec2 p0 = ImGui::GetCursorScreenPos();
-                    const float row_w = ImGui::GetContentRegionAvail().x;
-                    if (ImGui::Selectable("##row", sel, 0, ImVec2(row_w, row_h)))
-                        pick(f, hit.place, is_origin);
-                    if (ImGui::IsItemHovered()) f.highlight = (int)i;
-                    ImDrawList* dl = ImGui::GetWindowDrawList();
-                    std::string right = p.district;
-                    const std::string lines = place_lines(p);
-                    if (!right.empty() && !lines.empty()) right += " · ";
-                    right += lines;
-                    if (hit.kind == MatchKind::Fuzzy) right += "  ~";
-                    const float pad = 6.f;
-                    const float right_w = ImGui::CalcTextSize(right.c_str()).x;
-                    const float max_name_w = std::max(40.f, row_w - right_w - pad * 3);
-                    std::string nm = p.name;
-                    if (ImGui::CalcTextSize(nm.c_str()).x > max_name_w) {
-                        while (!nm.empty() && ImGui::CalcTextSize((nm + "…").c_str()).x > max_name_w) {
-                            std::size_t start = nm.size() - 1;
-                            while (start > 0 && (static_cast<unsigned char>(nm[start]) & 0xC0) == 0x80) --start;
-                            nm.erase(start);
-                        }
-                        nm += "…";
-                    }
-                    const float ty = p0.y + (row_h - ImGui::GetTextLineHeight()) * 0.5f;
-                    const ImU32 c_name = sel ? IM_COL32(24, 28, 34, 255) : IM_COL32(232, 238, 245, 255);
-                    const ImU32 c_side = sel ? IM_COL32(64, 70, 78, 255) : IM_COL32(150, 162, 176, 255);
-                    ImFont* fnt = ImGui::GetFont();
-                    const float fsz = ImGui::GetFontSize();
-                    dl->AddText(fnt, fsz, ImVec2(p0.x + pad, ty), c_name, nm.c_str());
-                    dl->AddText(fnt, fsz, ImVec2(p0.x + row_w - right_w - pad, ty), c_side, right.c_str());
-                    ImGui::PopID();
+                              ImGuiWindowFlags_AlwaysVerticalScrollbar);
+            if (f.hits.empty() && f.suggestion.empty()) {
+                ImGui::TextDisabled("Eşleşen yer bulunamadı");
+                ImGui::TextDisabled("Yazımı kontrol edin veya daha kısa bir ad yazın.");
+            }
+            for (std::size_t i = 0; i < f.hits.size(); ++i) {
+                const app::UnifiedEntry& e = f.hits[i];
+                const bool sel = static_cast<int>(i) == f.highlight;
+                ImGui::PushID(static_cast<int>(i));
+                const ImVec2 p0 = ImGui::GetCursorScreenPos();
+                const float row_w = ImGui::GetContentRegionAvail().x;
+                if (ImGui::Selectable("##row", sel, 0, ImVec2(row_w, row_h))) {
+                    if (e.group_count > 1 && f.expanded_group != static_cast<int>(i))
+                        f.expanded_group = static_cast<int>(i);
+                    else
+                        pick(f, e, is_origin);
                 }
+                if (ImGui::IsItemHovered()) f.highlight = static_cast<int>(i);
+                ImDrawList* dl = ImGui::GetWindowDrawList();
+                const ImVec2 badge_pos(p0.x + 6.f, p0.y + 8.f);
+                const float badge_w = 22.f;
+                dl->AddRectFilled(ImVec2(badge_pos.x, badge_pos.y),
+                                  ImVec2(badge_pos.x + badge_w, badge_pos.y + 20.f),
+                                  sel ? IM_COL32(40, 46, 54, 255) : IM_COL32(32, 70, 110, 255), 4.f);
+                const char* icon = entry_icon(e);
+                const ImVec2 its = ImGui::CalcTextSize(icon);
+                dl->AddText(ImVec2(badge_pos.x + (badge_w - its.x) / 2, badge_pos.y + 3.f),
+                            IM_COL32(235, 240, 248, 255), icon);
+                const float text_x = p0.x + 6.f + badge_w + 8.f;
+                const float text_w = row_w - (text_x - p0.x) - 10.f;
+                const ImU32 c_name = sel ? IM_COL32(24, 28, 34, 255)
+                                         : (e.routable ? IM_COL32(232, 238, 245, 255)
+                                                       : IM_COL32(150, 162, 176, 255));
+                const ImU32 c_sub = sel ? IM_COL32(64, 70, 78, 255) : IM_COL32(150, 162, 176, 255);
+                std::string title = e.title;
+                if (e.group_count > 1) title += "  (" + std::to_string(e.group_count) + ")";
+                std::string sub = e.category;
+                const std::string lines = entry_short_lines(e);
+                if (!lines.empty()) sub += " · " + lines;
+                if (!e.district.empty() && e.district != e.category) sub = e.district + " · " + sub;
+                if (e.fuzzy) sub += "  ~";
+                ImFont* fnt = ImGui::GetFont();
+                dl->AddText(fnt, ImGui::GetFontSize(), ImVec2(text_x, p0.y + 6.f), c_name,
+                            fit_text(title, text_w).c_str());
+                dl->AddText(fnt, ImGui::GetFontSize() - 1.f, ImVec2(text_x, p0.y + 24.f), c_sub,
+                            fit_text(sub, text_w).c_str());
+                ImGui::PopID();
+
+                if (f.expanded_group == static_cast<int>(i)) {
+                    for (std::size_t m = 0; m < e.members.size(); ++m) {
+                        const int si = e.members[m];
+                        if (si < 0 || si >= provider->place_count()) continue;
+                        const app::PlaceInfo p = provider->place(si);
+                        ImGui::PushID(1000 + static_cast<int>(m));
+                        std::string lbl = "    " + p.name;
+                        if (!p.id.empty()) lbl += "  ·  " + p.id;
+                        if (ImGui::Selectable(lbl.c_str(), false, 0, ImVec2(0, 26))) {
+                            app::UnifiedEntry chosen = e;
+                            chosen.stop = si;
+                            chosen.title = p.name;
+                            chosen.group_count = 1;
+                            chosen.members.clear();
+                            pick(f, chosen, is_origin);
+                        }
+                        ImGui::PopID();
+                    }
+                }
+            }
+            if (!f.suggestion.empty()) {
+                ImGui::PushStyleColor(ImGuiCol_Text, ImVec4(0.961f, 0.620f, 0.043f, 1.f));
+                if (ImGui::Selectable(("Bunu mu demek istediniz: " + f.suggestion).c_str())) {
+                    std::snprintf(f.buf, sizeof(f.buf), "%s", f.suggestion.c_str());
+                    if (is_origin) st.edit_origin_text(f.buf); else st.edit_dest_text(f.buf);
+                    run_search(f.buf, f);
+                    f.open = true;
+                }
+                ImGui::PopStyleColor();
             }
             f.popup_min = ImGui::GetWindowPos();
             const ImVec2 sz = ImGui::GetWindowSize();
@@ -797,11 +1311,12 @@ int main(int argc, char** argv) {
         draw_popup(from_field, true);
         draw_popup(to_field, false);
         ImGui::End();
+        ImGui::PopStyleVar();
 
         // ---- Şematik durak kartı (yalnız demo) ----
         if (st.profile == app::Profile::Demo && umap.has_card()) {
             const StopCard& card = schematic_map.card();
-            const float map_r = (float)win_w - kPanelW;
+            const float map_r = (float)win_w - panel_w;
             ImVec2 pos(card.pos.x + 14, card.pos.y + 14);
             pos.x = std::min(pos.x, map_r - 300.f);
             pos.x = std::max(pos.x, 8.f);
@@ -853,7 +1368,7 @@ int main(int argc, char** argv) {
         }
 
         // ---- OSM istasyon seçim kartı (gerçek profil) ----
-        if (st.profile == app::Profile::Real && st.pending_place >= 0 &&
+        if (st.profile != app::Profile::Demo && st.pending_place >= 0 &&
             st.pending_place < provider->place_count()) {
             const app::PlaceInfo p = provider->place(st.pending_place);
             ImGui::SetNextWindowPos(ImVec2(12, 190), ImGuiCond_Always);
@@ -862,9 +1377,12 @@ int main(int argc, char** argv) {
                          ImGuiWindowFlags_NoMove | ImGuiWindowFlags_NoSavedSettings |
                          ImGuiWindowFlags_NoFocusOnAppearing | ImGuiWindowFlags_AlwaysAutoResize);
             ImGui::PushFont(font_title);
-            ImGui::Text("%s", p.name.c_str());
+            ImGui::PushTextWrapPos(340.f);
+            ImGui::TextWrapped("%s", p.name.c_str());
+            ImGui::PopTextWrapPos();
             ImGui::PopFont();
-            ImGui::TextDisabled("%s · %s", p.district.c_str(), place_lines(p).c_str());
+            const std::string meta = place_meta(p);
+            if (!meta.empty()) ImGui::TextDisabled("%s", meta.c_str());
             if (ImGui::Button("Başlangıç yap")) {
                 st.select_origin(st.pending_place, p.name);
                 std::snprintf(from_field.buf, sizeof(from_field.buf), "%s", p.name.c_str());
@@ -876,6 +1394,37 @@ int main(int argc, char** argv) {
             }
             ImGui::SameLine();
             if (ImGui::SmallButton("✕")) st.pending_place = -1;
+            ImGui::End();
+        }
+
+        // ---- Haritadan seçilen koordinat kartı ----
+        if (point_pending) {
+            ImGui::SetNextWindowPos(ImVec2(12, 190), ImGuiCond_Always);
+            ImGui::SetNextWindowBgAlpha(0.97f);
+            ImGui::Begin("##pointcard", nullptr, ImGuiWindowFlags_NoTitleBar | ImGuiWindowFlags_NoResize |
+                         ImGuiWindowFlags_NoMove | ImGuiWindowFlags_NoSavedSettings |
+                         ImGuiWindowFlags_NoFocusOnAppearing | ImGuiWindowFlags_AlwaysAutoResize);
+            ImGui::Text("Haritadan seçilen konum");
+            ImGui::TextDisabled("%.5f, %.5f", pending_lat, pending_lon);
+            if (ImGui::Button("Başlangıç yap")) {
+                const std::string label = "Harita noktası";
+                st.select_origin_point(pending_lat, pending_lon, label);
+                std::snprintf(from_field.buf, sizeof(from_field.buf), "%s", label.c_str());
+                refresh_point_pin();
+                drop_result();
+                point_pending = false;
+            }
+            ImGui::SameLine();
+            if (ImGui::Button("Varış yap")) {
+                const std::string label = "Harita noktası";
+                st.select_dest_point(pending_lat, pending_lon, label);
+                std::snprintf(to_field.buf, sizeof(to_field.buf), "%s", label.c_str());
+                refresh_point_pin();
+                drop_result();
+                point_pending = false;
+            }
+            ImGui::SameLine();
+            if (ImGui::SmallButton("✕")) point_pending = false;
             ImGui::End();
         }
 
@@ -898,6 +1447,9 @@ int main(int argc, char** argv) {
             ImGui::BeginChild("##route_steps", ImVec2(0, 0), false, ImGuiWindowFlags_HorizontalScrollbar);
             if (const app::RouteResult* r = st.current()) {
                 if (r->found) {
+                    // Yatay kaydırma çubuğu olan child'da açık wrap konumu gerekir;
+                    // yoksa uzun süre/veri notu sağ kenarda kesilir.
+                    ImGui::PushTextWrapPos(0.f);
                     ImGui::TextWrapped("%s", app::route_count_summary(*r).c_str());
                     if (r->time_known) {
                         ImGui::PushFont(font_big);
@@ -908,6 +1460,7 @@ int main(int argc, char** argv) {
                     } else {
                         ImGui::TextWrapped("%s", r->time_note.c_str());
                     }
+                    ImGui::PopTextWrapPos();
                     if (st.result_stale)
                         ImGui::TextColored(ImVec4(0.961f, 0.620f, 0.043f, 1.f),
                                            "Seçim değişti — sonuç güncel değil.");
@@ -916,7 +1469,11 @@ int main(int argc, char** argv) {
                         const app::RouteLeg& leg = r->legs[i];
                         ImGui::PushID((int)i);
                         std::string label;
-                        if (leg.transfer) {
+                        if (leg.walk) {
+                            label = "🚶 Yürüme · " + leg.from_name + " → " + leg.to_name;
+                            if (leg.walk_m > 0) label += " · " + std::to_string(leg.walk_m) + " m";
+                            label += leg.walk_distance_known ? "" : " (tahmini)";
+                        } else if (leg.transfer) {
                             label = "⇄ Aktarma · " + leg.from_name + " → " + leg.to_name;
                             if (leg.time_known) label += " · " + fmt1(leg.time_min) + " dk";
                             else label += " · süre/geometri bilinmiyor";
@@ -927,10 +1484,13 @@ int main(int argc, char** argv) {
                             else label += " · süre bilinmiyor";
                         }
                         const bool selected = (int)i == st.selected_leg;
+                        // Haritadan seçilen bacak panelde görünür alana kaydırılır.
+                        if (st.leg_focus_scroll && (int)i == st.selected_leg)
+                            ImGui::SetScrollHereY(0.5f);
                         if (leg.transfer) {
                             ImGui::PushStyleColor(ImGuiCol_Text, ImVec4(1.f, 0.70f, 0.25f, 1.f));
                         } else {
-                            ImGui::PushStyleColor(ImGuiCol_Text, line_color_im(net, leg.line));
+                            ImGui::PushStyleColor(ImGuiCol_Text, leg_color_im(net, leg));
                         }
                         if (ImGui::Selectable(label.c_str(), selected)) {
                             st.selected_leg = (int)i;
@@ -943,11 +1503,33 @@ int main(int argc, char** argv) {
                             ImGui::PushStyleColor(ImGuiCol_Text, ImVec4(0.65f, 0.70f, 0.75f, 1.f));
                             ImGui::TextWrapped("%s", join(leg.stops, " → ").c_str());
                             ImGui::PopStyleColor();
+                            ImGui::TextDisabled("Geometri: %s", app::leg_geometry_label(leg.geometry));
+                            if (leg.time_estimated)
+                                ImGui::TextDisabled("Süre tahmini (kaynaklı tarife değil).");
+                        } else if (leg.walk) {
+                            ImGui::PushTextWrapPos(0.f);
+                            ImGui::TextDisabled("Yürüme bağlantısı tahminidir; gerçek yaya yolu değildir.");
+                            ImGui::TextWrapped("%s", leg.note.c_str());
+                            ImGui::PopTextWrapPos();
                         } else if (leg.transfer) {
-                            ImGui::TextDisabled("%s", leg.note.c_str());
+                            ImGui::PushTextWrapPos(0.f);
+                            if (leg.walk_distance_known) {
+                                std::string src = "kaynak: ";
+                                src += leg.walk_source.empty() ? "belirtilmemiş" : leg.walk_source;
+                                ImGui::TextWrapped("Kayıtlı mesafe %d m · süre düz mesafeden tahminî · %s",
+                                                   leg.walk_m, src.c_str());
+                            } else {
+                                ImGui::TextWrapped("Kayıtlı mesafe yok · süre/geometri tahminî");
+                            }
+                            if (!leg.walk_verification.empty())
+                                ImGui::TextColored(ImVec4(0.96f, 0.62f, 0.04f, 1.f),
+                                                   "Doğrulama: %s", leg.walk_verification.c_str());
+                            ImGui::TextWrapped("%s", leg.note.c_str());
+                            ImGui::PopTextWrapPos();
                         }
                         ImGui::PopID();
                     }
+                    st.leg_focus_scroll = false;
                 } else {
                     ImGui::TextColored(ImVec4(0.94f, 0.27f, 0.27f, 1.f), "%s", r->error.c_str());
                 }
@@ -1022,11 +1604,16 @@ int main(int argc, char** argv) {
             ImGui::SameLine();
             ImGui::Checkbox("Yoğunluk", &st.show_congestion);
         } else {
-            ImGui::TextDisabled("Gerçek MVP · süre, ücret, canlı sefer ve aktarma geometrisi yok");
+            if (st.profile == app::Profile::Full)
+                ImGui::TextDisabled("Tam ağ · 22.737 durak · geometri kaynaklı/şematik · süreler kısmen tahmini");
+            else
+                ImGui::TextDisabled("Gerçek MVP · süre, ücret, canlı sefer ve aktarma geometrisi yok");
             ImGui::SameLine(); ImGui::TextDisabled("|"); ImGui::SameLine();
             ImGui::Checkbox("İstasyonlar", &osm.markers);
-            ImGui::SameLine();
-            ImGui::Checkbox("Ağ çizgileri", &osm.show_network);
+            if (st.profile == app::Profile::Real) {
+                ImGui::SameLine();
+                ImGui::Checkbox("Ağ çizgileri", &osm.show_network);
+            }
             ImGui::SameLine();
             if (ImGui::Button("Rotaya sığdır")) {
                 const app::RouteResult* r = st.current();
@@ -1041,7 +1628,8 @@ int main(int argc, char** argv) {
             const int h = umap.hover_stop();
             if (h >= 0 && h < provider->place_count()) {
                 const app::PlaceInfo p = provider->place(h);
-                ImGui::SetTooltip("%s\n%s · %s", p.name.c_str(), p.district.c_str(), place_lines(p).c_str());
+                const std::string meta = place_meta(p);
+                ImGui::SetTooltip("%s\n%s", p.name.c_str(), meta.c_str());
             }
         }
 
@@ -1071,6 +1659,14 @@ int main(int argc, char** argv) {
             tex.update(window);
             if (tex.copyToImage().saveToFile(screenshot))
                 std::cout << "Ekran görüntüsü: " << screenshot << "\n";
+            const OsmDrawStats& ds = osm.draw_stats();
+            std::cout << "Harita katmanı: " << ds.visible_stops << "/" << ds.total_stops
+                      << " görünür durak, " << ds.drawn_markers << " çizilen marker/küme, "
+                      << ds.clusters << " küme, kümeleme=" << (ds.clustered ? "açık" : "kapalı")
+                      << "\n";
+            if (draw_samples > 0)
+                std::cout << "Ortalama harita çizimi: " << (draw_ms_sum / draw_samples)
+                          << " ms (" << draw_samples << " kare)\n";
             running = false;
         }
     }

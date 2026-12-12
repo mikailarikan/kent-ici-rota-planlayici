@@ -81,7 +81,10 @@ enum class QueryMode {
     FewestTransfers,  // BFS (hat grafı) + leksikografik Dijkstra: önce aktarma, sonra süre
     Balanced,         // Dijkstra: ağırlıklı maliyet (süre + aktarma + yoğunluk)
     Comfort,          // Dijkstra: konfor ağırlıklı
-    FewestStops       // BFS (durak grafı): en az durak
+    FewestStops,      // BFS (durak grafı): en az durak
+    FewestWalking,    // tam ağ: önce en az yürüme metresi
+    FewestRides,      // tam ağ: önce en az sürüş kenarı
+    Accessible        // tam ağ: erişilebilirlik verisi varsa
 };
 
 inline const char* mode_name(QueryMode m) {
@@ -91,6 +94,9 @@ inline const char* mode_name(QueryMode m) {
         case QueryMode::Balanced: return "dengeli";
         case QueryMode::Comfort: return "konfor";
         case QueryMode::FewestStops: return "az durak";
+        case QueryMode::FewestWalking: return "az yürüme";
+        case QueryMode::FewestRides: return "az sürüş";
+        case QueryMode::Accessible: return "erişilebilir";
     }
     return "?";
 }
@@ -102,7 +108,56 @@ inline QueryMode parse_mode(const std::string& s) {
     if (f == "balanced" || f == "dengeli" || f == "3") return QueryMode::Balanced;
     if (f == "comfort" || f == "konfor" || f == "4") return QueryMode::Comfort;
     if (f == "fewest_stops" || f == "az_durak" || f == "stops" || f == "5") return QueryMode::FewestStops;
-    throw std::runtime_error("Bilinmeyen rota modu: '" + s + "' (fast|fewest_transfers|balanced|comfort|fewest_stops)");
+    if (f == "fewest_walking" || f == "az_yurume" || f == "walking" || f == "6") return QueryMode::FewestWalking;
+    if (f == "fewest_rides" || f == "az_surus" || f == "rides" || f == "7") return QueryMode::FewestRides;
+    if (f == "accessible" || f == "erisilebilir" || f == "8") return QueryMode::Accessible;
+    throw std::runtime_error("Bilinmeyen rota modu: '" + s +
+                             "' (fast|fewest_transfers|balanced|comfort|fewest_stops|fewest_walking|fewest_rides|accessible)");
+}
+
+// ---------------------------------------------------------------------------
+// Tam ağ mod filtreleri. Veri setindeki mod adları küçük harf ve ASCII'dir.
+// ---------------------------------------------------------------------------
+enum ModeBit : std::uint32_t {
+    ModeMetro      = 1u << 0,
+    ModeMetrobus   = 1u << 1,
+    ModeTram       = 1u << 2,
+    ModeFunicular  = 1u << 3,
+    ModeCableCar   = 1u << 4,
+    ModeMarmaray   = 1u << 5,
+    ModeFerry      = 1u << 6,
+    ModeBus        = 1u << 7,
+    ModeAirportBus = 1u << 8
+};
+
+constexpr std::uint32_t kAllTransitModes = (1u << 9) - 1u;
+
+inline std::uint32_t transit_mode_bit(const std::string& mode) {
+    if (mode == "metro") return ModeMetro;
+    if (mode == "metrobus") return ModeMetrobus;
+    if (mode == "tram") return ModeTram;
+    if (mode == "funicular") return ModeFunicular;
+    if (mode == "cable_car") return ModeCableCar;
+    if (mode == "marmaray") return ModeMarmaray;
+    if (mode == "ferry") return ModeFerry;
+    if (mode == "bus") return ModeBus;
+    if (mode == "airport_bus") return ModeAirportBus;
+    return 0u;
+}
+
+inline const char* transit_mode_label(std::uint32_t bit) {
+    switch (bit) {
+        case ModeMetro: return "Metro";
+        case ModeMetrobus: return "Metrobüs";
+        case ModeTram: return "Tramvay";
+        case ModeFunicular: return "Füniküler";
+        case ModeCableCar: return "Teleferik";
+        case ModeMarmaray: return "Marmaray";
+        case ModeFerry: return "Vapur";
+        case ModeBus: return "Otobüs";
+        case ModeAirportBus: return "Havalimanı";
+        default: return "?";
+    }
 }
 
 } // namespace rotaist

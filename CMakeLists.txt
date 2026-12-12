@@ -69,8 +69,20 @@ add_executable(rotaist-validate-istanbul tools/validate_istanbul.cpp)
 target_link_libraries(rotaist-validate-istanbul PRIVATE rotaist_istanbul_catalog)
 rotaist_warnings(rotaist-validate-istanbul)
 
+# Çevrimdışı OSM yer/adres indeksi (data/places/places.tsv). Grafa bağlı
+# değildir; yalnız arama ve konum eşlemesi yapar.
+add_library(rotaist_places STATIC src/places/place_index.cpp)
+target_include_directories(rotaist_places PUBLIC
+  ${CMAKE_CURRENT_SOURCE_DIR}/src
+  ${CMAKE_CURRENT_SOURCE_DIR}/third_party)
+rotaist_warnings(rotaist_places)
+
 # Faz 3: demo Network'ten bağımsız, açık kenarlı gerçek MVP grafı.
-add_library(rotaist_transit STATIC src/transit/transit.cpp)
+# Ayrıca İstanbul geneli çok modlu ağ modeli ve yönlendirme çekirdeği.
+add_library(rotaist_transit STATIC
+  src/transit/transit.cpp
+  src/transit/network.cpp
+)
 target_include_directories(rotaist_transit PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/src ${CMAKE_CURRENT_SOURCE_DIR}/third_party)
 rotaist_warnings(rotaist_transit)
 add_executable(rotaist-transit tools/transit_route.cpp)
@@ -81,8 +93,10 @@ rotaist_warnings(rotaist-transit)
 add_library(rotaist_app STATIC
   src/app/demo_provider.cpp
   src/app/transit_provider.cpp
+  src/app/full_provider.cpp
+  src/app/unified_search.cpp
 )
-target_link_libraries(rotaist_app PUBLIC rotaist_core rotaist_transit)
+target_link_libraries(rotaist_app PUBLIC rotaist_core rotaist_transit rotaist_places)
 target_include_directories(rotaist_app PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/src ${CMAKE_CURRENT_SOURCE_DIR}/third_party)
 rotaist_warnings(rotaist_app)
 
@@ -112,10 +126,44 @@ if(ROTAIST_BUILD_TESTS)
   target_link_libraries(test_app PRIVATE rotaist_app)
   rotaist_warnings(test_app)
   add_test(NAME test_app COMMAND test_app WORKING_DIRECTORY ${CMAKE_CURRENT_SOURCE_DIR})
+  add_executable(test_network tests/test_network.cpp)
+  target_include_directories(test_network PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/third_party/doctest)
+  target_link_libraries(test_network PRIVATE rotaist_app)
+  rotaist_warnings(test_network)
+  add_test(NAME test_network COMMAND test_network WORKING_DIRECTORY ${CMAKE_CURRENT_SOURCE_DIR})
+  add_executable(test_data_quality tests/test_data_quality.cpp)
+  target_include_directories(test_data_quality PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/third_party/doctest)
+  target_link_libraries(test_data_quality PRIVATE rotaist_app)
+  rotaist_warnings(test_data_quality)
+  add_test(NAME test_data_quality COMMAND test_data_quality WORKING_DIRECTORY ${CMAKE_CURRENT_SOURCE_DIR})
+  # Aşama 5.1: yönlendirme maliyeti, servis takvimi ve senaryo regresyonları.
+  add_executable(test_routing tests/test_routing.cpp)
+  target_include_directories(test_routing PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/third_party/doctest)
+  target_link_libraries(test_routing PRIVATE rotaist_app)
+  rotaist_warnings(test_routing)
+  add_test(NAME test_routing COMMAND test_routing WORKING_DIRECTORY ${CMAKE_CURRENT_SOURCE_DIR})
+  # Aşama 5.1: kaynaklı geometrinin bütün duraklarla tutarlılığı.
+  add_executable(test_geometry tests/test_geometry.cpp)
+  target_include_directories(test_geometry PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/third_party/doctest)
+  target_link_libraries(test_geometry PRIVATE rotaist_app)
+  rotaist_warnings(test_geometry)
+  add_test(NAME test_geometry COMMAND test_geometry WORKING_DIRECTORY ${CMAKE_CURRENT_SOURCE_DIR})
   add_executable(test_architecture tests/test_architecture.cpp)
   target_include_directories(test_architecture PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/third_party/doctest)
   rotaist_warnings(test_architecture)
   add_test(NAME test_architecture COMMAND test_architecture WORKING_DIRECTORY ${CMAKE_CURRENT_SOURCE_DIR})
+  # Aşama 7: tarih doğrulama, uzamsal durak katmanı ve GUI durum modeli.
+  add_executable(test_ui_model tests/test_ui_model.cpp)
+  target_include_directories(test_ui_model PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/third_party/doctest)
+  target_link_libraries(test_ui_model PRIVATE rotaist_app)
+  rotaist_warnings(test_ui_model)
+  add_test(NAME test_ui_model COMMAND test_ui_model WORKING_DIRECTORY ${CMAKE_CURRENT_SOURCE_DIR})
+  # Aşama 9: OSM yer/adres indeksi, birleşik arama ve konumdan konuma rota.
+  add_executable(test_places tests/test_places.cpp)
+  target_include_directories(test_places PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/third_party/doctest)
+  target_link_libraries(test_places PRIVATE rotaist_app)
+  rotaist_warnings(test_places)
+  add_test(NAME test_places COMMAND test_places WORKING_DIRECTORY ${CMAKE_CURRENT_SOURCE_DIR})
   add_test(NAME cli_transit
            COMMAND rotaist-transit data/transit M1B:910860019 M4:7706814160)
   set_tests_properties(cli_transit PROPERTIES
@@ -147,6 +195,7 @@ if(ROTAIST_BUILD_GUI)
     add_executable(rotaist-gui
       src/gui/main_gui.cpp
       src/gui/real_gui.cpp
+      src/gui/self_test.cpp
       src/gui/map_view.cpp
       src/gui/unified_map.cpp
       src/gui/map/osm_map.cpp
@@ -163,6 +212,9 @@ if(ROTAIST_BUILD_GUI)
     )
     target_link_libraries(rotaist-gui PRIVATE
       rotaist_app sfml-graphics sfml-window sfml-system OpenGL::GL CURL::libcurl Threads::Threads)
+    if(WIN32)
+      target_link_libraries(rotaist-gui PRIVATE psapi)   # öz-test bellek ölçümü
+    endif()
     rotaist_warnings(rotaist-gui)
     if(ROTAIST_BUILD_TESTS)
       add_executable(test_tiles tests/test_tiles.cpp src/gui/map/tile_manager.cpp)

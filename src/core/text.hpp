@@ -94,4 +94,32 @@ inline int edit_distance(const std::string& a, const std::string& b, int max_dis
     return prev[m] <= max_dist ? prev[m] : -1;
 }
 
+// Damerau-Levenshtein (kısıtlı OSA): komşu harf yer değiştirmesini de 1
+// düzenleme sayar. "marmary" -> "marmaray", "istanbl" -> "istanbul" gibi
+// yaygın yazım hatalarını yakalar. O(|a|·|b|) zaman, O(|b|) uzay.
+inline int damerau_distance(const std::string& a, const std::string& b, int max_dist) {
+    const std::size_t n = a.size(), m = b.size();
+    if (n == 0) return static_cast<int>(m) <= max_dist ? static_cast<int>(m) : -1;
+    if (m == 0) return static_cast<int>(n) <= max_dist ? static_cast<int>(n) : -1;
+    if (std::abs(static_cast<int>(n) - static_cast<int>(m)) > max_dist) return -1;
+    ds::DynamicArray<int> prevprev(m + 1), prev(m + 1), cur(m + 1);
+    for (std::size_t j = 0; j <= m; ++j) prev[j] = static_cast<int>(j);
+    for (std::size_t i = 1; i <= n; ++i) {
+        cur[0] = static_cast<int>(i);
+        int row_min = cur[0];
+        for (std::size_t j = 1; j <= m; ++j) {
+            const int cost = a[i - 1] == b[j - 1] ? 0 : 1;
+            int v = std::min({prev[j] + 1, cur[j - 1] + 1, prev[j - 1] + cost});
+            if (i > 1 && j > 1 && a[i - 1] == b[j - 2] && a[i - 2] == b[j - 1])
+                v = std::min(v, prevprev[j - 2] + 1);
+            cur[j] = v;
+            row_min = std::min(row_min, v);
+        }
+        if (row_min > max_dist) return -1;  // erken çıkış
+        std::swap(prevprev, prev);
+        std::swap(prev, cur);
+    }
+    return prev[m] <= max_dist ? prev[m] : -1;
+}
+
 } // namespace rotaist

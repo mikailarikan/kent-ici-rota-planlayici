@@ -99,6 +99,8 @@ RouteResult TransitRouteProvider::convert(const transit::Route& r, QueryMode mod
             item.from_name = graph_.stations[first.from].name;
             item.to_name = graph_.stations[first.to].name;
             item.note = "Aktarma · yürüme süresi ve geometrisi doğrulanmadı";
+            item.geometry = LegGeometry::None;
+            item.walk_verification = "bağımsız doğrulanmadı";
 
             OverlayLeg oleg;
             oleg.transfer = true;
@@ -131,11 +133,13 @@ RouteResult TransitRouteProvider::convert(const transit::Route& r, QueryMode mod
         item.to_name = graph_.stations[item.to].name;
         item.ride_segments = static_cast<int>(j - i + 1);
         item.time_known = false;
+        item.geometry = LegGeometry::Official;
         item.note = "Süre bilinmiyor · OSM ray geometrisi (ters yön yaklaşık)";
         item.stops.push_back(item.from_name);
 
         OverlayLeg oleg;
         oleg.line = e.line;
+        oleg.geometry = LegGeometry::Official;
         oleg.mode = item.mode;
         oleg.has_from_to = true;
         oleg.from = point_of(graph_.stations[item.from]);

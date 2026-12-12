@@ -1,0 +1,83 @@
+{
+  "schema": "rotaist.transit.curated_lines.v1",
+  "generated_at": "2026-12-07",
+  "note": "M11, T2 and T6 are not present in the current Metro İstanbul GetStations response. Station lists are curated from the cited Wikipedia pages; coordinates are OSM Nominatim geocodes, not platform geometry. Travel times are official total durations; per-edge times are apportioned by straight-line distance and labelled official_total_duration_proportional. Headways are official published frequencies.",
+  "lines": [
+    {
+      "id": "M11",
+      "code": "M11",
+      "name": "Gayrettepe - İstanbul Havalimanı - Halkalı",
+      "mode": "metro",
+      "agency": "TCDD Taşımacılık",
+      "color": "#8E1F2F",
+      "route_type": 1,
+      "travel_time_min": 57,
+      "headway_min": 15,
+      "effective_date": "2026-06-20",
+      "source_url": "https://tr.wikipedia.org/wiki/M11_(%C4%B0stanbul_Metrosu)",
+      "coordinate_source_url": "https://nominatim.openstreetmap.org/",
+      "stops": [
+        {"id": "CUR:M11:gayrettepe", "name": "Gayrettepe", "lat": 41.0690337, "lon": 29.0111192},
+        {"id": "CUR:M11:kagithane", "name": "Kağıthane", "lat": 41.0796544, "lon": 28.9731198},
+        {"id": "CUR:M11:hasdal", "name": "Hasdal", "lat": 41.1212167, "lon": 28.9468433},
+        {"id": "CUR:M11:kemerburgaz", "name": "Kemerburgaz", "lat": 41.159163, "lon": 28.9102378},
+        {"id": "CUR:M11:gokturk", "name": "Göktürk", "lat": 41.1770052, "lon": 28.8836557},
+        {"id": "CUR:M11:ihsaniye", "name": "İhsaniye", "lat": 41.242904, "lon": 28.8089418},
+        {"id": "CUR:M11:istanbul-havalimani", "name": "İstanbul Havalimanı", "lat": 41.2748684, "lon": 28.7322749},
+        {"id": "CUR:M11:kargo-terminali", "name": "Kargo Terminali", "lat": 41.2554335, "lon": 28.7126953},
+        {"id": "CUR:M11:tasoluk", "name": "Taşoluk", "lat": 41.2070653, "lon": 28.715889},
+        {"id": "CUR:M11:arnavutkoy-hastane", "name": "Arnavutköy Hastane", "lat": 41.1790982, "lon": 28.7476829},
+        {"id": "CUR:M11:ibn-haldun-universitesi", "name": "İbn Haldun Üniversitesi", "lat": 41.1376779, "lon": 28.7991369},
+        {"id": "CUR:M11:kayasehir", "name": "Kayaşehir", "lat": 41.1086147, "lon": 28.7677363},
+        {"id": "CUR:M11:olimpiyatkoy", "name": "Olimpiyatköy", "lat": 41.0780118, "lon": 28.7697409},
+        {"id": "CUR:M11:halkali-stadi", "name": "Halkalı Stadı", "lat": 41.0565654, "lon": 28.7747072},
+        {"id": "CUR:M11:halkali", "name": "Halkalı", "lat": 41.0184846, "lon": 28.7666865}
+      ]
+    },
+    {
+      "id": "T2",
+      "code": "T2",
+      "name": "Taksim - Tünel Nostaljik Tramvay",
+      "mode": "tram",
+      "agency": "İETT",
+      "color": "#D71920",
+      "route_type": 0,
+      "travel_time_min": 15,
+      "headway_min": 20,
+      "effective_date": "2026-12-07",
+      "source_url": "https://tr.wikipedia.org/wiki/T2_(%C4%B0stanbul_Tramvay%C4%B1)",
+      "coordinate_source_url": "https://nominatim.openstreetmap.org/",
+      "stops": [
+        {"id": "CUR:T2:taksim", "name": "Taksim", "lat": 41.0380506, "lon": 28.985549},
+        {"id": "CUR:T2:huseyin-aga-camii", "name": "Hüseyin Ağa Camii", "lat": 41.0348722, "lon": 28.9806501},
+        {"id": "CUR:T2:galatasaray-lisesi", "name": "Galatasaray Lisesi", "lat": 41.0328132, "lon": 28.9787921},
+        {"id": "CUR:T2:odakule", "name": "Odakule", "lat": 41.0316434, "lon": 28.9760385},
+        {"id": "CUR:T2:tunel", "name": "Tünel", "lat": 41.0290202, "lon": 28.9748096}
+      ]
+    },
+    {
+      "id": "T6",
+      "code": "T6",
+      "name": "Sirkeci - Kazlıçeşme",
+      "mode": "tram",
+      "agency": "TCDD Taşımacılık",
+      "color": "#F28E8E",
+      "route_type": 0,
+      "travel_time_min": 17,
+      "headway_min": 25,
+      "effective_date": "2026-12-07",
+      "source_url": "https://tr.wikipedia.org/wiki/T6_(%C4%B0stanbul_Tramvay%C4%B1)",
+      "coordinate_source_url": "https://nominatim.openstreetmap.org/",
+      "stops": [
+        {"id": "CUR:T6:sirkeci", "name": "Sirkeci", "lat": 41.0150174, "lon": 28.977962},
+        {"id": "CUR:T6:cankurtaran", "name": "Cankurtaran", "lat": 41.0055376, "lon": 28.9830122},
+        {"id": "CUR:T6:kumkapi", "name": "Kumkapı", "lat": 41.0033651, "lon": 28.9629002},
+        {"id": "CUR:T6:yenikapi", "name": "Yenikapı", "lat": 41.0051614, "lon": 28.9515608},
+        {"id": "CUR:T6:cerrahpasa", "name": "Cerrahpaşa", "lat": 41.0027734, "lon": 28.9402534},
+        {"id": "CUR:T6:kocamustafapasa", "name": "Kocamustafapaşa", "lat": 40.9999287, "lon": 28.9331768},
+        {"id": "CUR:T6:yedikule", "name": "Yedikule", "lat": 40.9935264, "lon": 28.9269188},
+        {"id": "CUR:T6:kazlicesme", "name": "Kazlıçeşme", "lat": 40.9926732, "lon": 28.9168903}
+      ]
+    }
+  ]
+}

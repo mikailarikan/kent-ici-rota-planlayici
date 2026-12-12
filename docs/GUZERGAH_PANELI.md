@@ -3,9 +3,9 @@
 **Durum:** `IMPLEMENTED`, `INTEGRATED`; otomatik ekran görüntüsüyle
 `VERIFIED`, fiziksel insan sürükleme testi `NOT VERIFIED`.
 
-Panel, tek GUI'nin alt kısmında **tam genişlikte** çalışır ve iki profilde de
-aynı `app::RouteResult` modelini tüketir. Harita ile panel ayrı rota modelleri
-kullanmaz.
+Panel, tek GUI'nin alt kısmında **tam genişlikte** çalışır ve üç profilde de
+(Tüm İstanbul, Gerçek MVP, Demo) aynı `app::RouteResult` modelini tüketir.
+Harita ile panel ayrı rota modelleri kullanmaz.
 
 ## Yerleşim ve etkileşim
 
@@ -41,14 +41,15 @@ Panelden bir bacağa tıklandığında:
 Gerçek profilde sürüş bacağı doğrulanmış OSM geometrisini kullanır; aktarma
 bacağı için geometri uydurulmaz. Demo profilde şematik koordinatlar kullanılır.
 
-**Haritadan tıklanan bacağın panelde seçilmesi** bu sürümde
-`NOT_IMPLEMENTED`'dır; harita tıklaması yalnız istasyon kartı/başlangıç-varış
-seçimi üretir.
+**Haritadan tıklanan bacak** panelde seçilir ve görünür alana kaydırılır;
+seçim çift yönlüdür (`INTEGRATED`, sentetik SFML olayıyla `VERIFIED`).
+Şehir ölçeğinde bacak seçimi için zoom gerekir. Uzun süre/aktarma notları
+sarılır; yatay taşma yapmaz.
 
 ## Doğrulama ve sınırlar
 
-- Gerçek ve demo profillerde panelin dolu hâli otomatik ekran görüntüsünde
-  görülmüştür.
+- Üç profilde panelin dolu hâli otomatik ekran görüntüsünde görülmüştür.
+- CTest 17/17; `test_ui_model` ve `--self-test` panel/bacak seçimini kapsar.
 - Panel yüksekliğini fareyle sürükleme, daraltma/açma ve dar pencere
   kombinasyonları fiziksel masaüstünde insan tarafından denenmemiştir.
 - Erişilebilirlik (klavye odak sırası, ekran okuyucu) kapsam dışıdır.

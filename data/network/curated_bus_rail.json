@@ -1,0 +1,119 @@
+{
+  "schema": "rotaist.transit.curated_bus_rail.v1",
+  "generated_at": "2026-12-07",
+  "note": "Small, human-curated set of major bus–rail hub transfers. Each entry names the rail line/station, the bus stop name at the hub, and a source page that documents the integrated bus terminal/stop. The importer resolves only bus stops within 700 m of the rail stop and marks the transfer as verified. This is not a complete bus–rail transfer dataset; unlisted hubs remain unverified.",
+  "transfers": [
+    {
+      "rail_line": "M4",
+      "rail_station": "Kadıköy",
+      "bus_name": "KADIKÖY",
+      "source_url": "https://tr.wikipedia.org/wiki/Kad%C4%B1k%C3%B6y_(%C4%B0stanbul_Metrosu)",
+      "note": "Kadıköy bus terminal and M4 Kadıköy are an integrated hub."
+    },
+    {
+      "rail_line": "M5",
+      "rail_station": "Üsküdar",
+      "bus_name": "ÜSKÜDAR",
+      "source_url": "https://tr.wikipedia.org/wiki/%C3%9Csk%C3%BCdar_(%C4%B0stanbul_Metrosu)",
+      "note": "Üsküdar bus stops and M5 Üsküdar are an integrated hub."
+    },
+    {
+      "rail_line": "B1",
+      "rail_station": "Üsküdar",
+      "bus_name": "ÜSKÜDAR",
+      "source_url": "https://tr.wikipedia.org/wiki/%C3%9Csk%C3%BCdar_(%C4%B0stanbul_Metrosu)",
+      "note": "Üsküdar bus stops and Marmaray Üsküdar are an integrated hub."
+    },
+    {
+      "rail_line": "M2",
+      "rail_station": "Taksim",
+      "bus_name": "TAKSİM",
+      "source_url": "https://tr.wikipedia.org/wiki/Taksim_(%C4%B0stanbul_Metrosu)",
+      "note": "Taksim bus stops and M2 Taksim are an integrated hub."
+    },
+    {
+      "rail_line": "M1A",
+      "rail_station": "Yenikapı",
+      "bus_name": "YENİKAPI",
+      "source_url": "https://tr.wikipedia.org/wiki/Yenikap%C4%B1_(%C4%B0stanbul_Metrosu)",
+      "note": "Yenikapı bus terminal and M1A Yenikapı are an integrated hub."
+    },
+    {
+      "rail_line": "M2",
+      "rail_station": "Yenikapı",
+      "bus_name": "YENİKAPI",
+      "source_url": "https://tr.wikipedia.org/wiki/Yenikap%C4%B1_(%C4%B0stanbul_Metrosu)",
+      "note": "Yenikapı bus terminal and M2 Yenikapı are an integrated hub."
+    },
+    {
+      "rail_line": "B1",
+      "rail_station": "Söğütlüçeşme",
+      "bus_name": "SÖĞÜTLÜÇEŞME",
+      "source_url": "https://tr.wikipedia.org/wiki/S%C3%B6%C4%9F%C3%BCtl%C3%BC%C3%A7e%C5%9Fme_(%C4%B0stanbul_Metrosu)",
+      "note": "Söğütlüçeşme bus/metrobus stops and Marmaray Söğütlüçeşme are an integrated hub."
+    },
+    {
+      "rail_line": "M3",
+      "rail_station": "Bakırköy",
+      "bus_name": "BAKIRKÖY",
+      "source_url": "https://tr.wikipedia.org/wiki/Bak%C4%B1rk%C3%B6y_(%C4%B0stanbul_Metrosu)",
+      "note": "Bakırköy bus stops and M3 Bakırköy are an integrated hub."
+    },
+    {
+      "rail_line": "M2",
+      "rail_station": "Mecidiyeköy",
+      "bus_name": "MECİDİYEKÖY",
+      "source_url": "https://tr.wikipedia.org/wiki/Mecidiyek%C3%B6y_(%C4%B0stanbul_Metrosu)",
+      "note": "Mecidiyeköy bus/metrobus stops and M2 Mecidiyeköy are an integrated hub."
+    },
+    {
+      "rail_line": "M2",
+      "rail_station": "Gayrettepe",
+      "bus_name": "ZİNCİRLİKUYU",
+      "source_url": "https://tr.wikipedia.org/wiki/Zincirlikuyu_(%C4%B0stanbul_Metrosu)",
+      "note": "Zincirlikuyu bus/metrobus hub is adjacent to M2 Gayrettepe."
+    },
+    {
+      "rail_line": "T1",
+      "rail_station": "Eminönü",
+      "bus_name": "EMİNÖNÜ",
+      "source_url": "https://tr.wikipedia.org/wiki/Emin%C3%B6n%C3%BC_(%C4%B0stanbul_Tramvay%C4%B1)",
+      "note": "Eminönü bus stops and T1 Eminönü are an integrated hub."
+    },
+    {
+      "rail_line": "T1",
+      "rail_station": "Sirkeci",
+      "bus_name": "SİRKECİ",
+      "source_url": "https://tr.wikipedia.org/wiki/Sirkeci_(%C4%B0stanbul_Tramvay%C4%B1)",
+      "note": "Sirkeci bus stops and T1 Sirkeci are an integrated hub."
+    },
+    {
+      "rail_line": "F1",
+      "rail_station": "Kabataş",
+      "bus_name": "KABATAŞ",
+      "source_url": "https://tr.wikipedia.org/wiki/Kabata%C5%9F_(%C4%B0stanbul_F%C3%BCnik%C3%BCleri)",
+      "note": "Kabataş bus/ferry hub and F1 Kabataş are integrated."
+    },
+    {
+      "rail_line": "M11",
+      "rail_station": "İstanbul Havalimanı",
+      "bus_name": "İSTANBUL HAVALİMANI",
+      "source_url": "https://tr.wikipedia.org/wiki/M11_(%C4%B0stanbul_Metrosu)",
+      "note": "Istanbul Airport bus stops and M11 Istanbul Airport station are an integrated airport hub."
+    },
+    {
+      "rail_line": "M11",
+      "rail_station": "Halkalı",
+      "bus_name": "HALKALI",
+      "source_url": "https://tr.wikipedia.org/wiki/Halkal%C4%B1_(%C4%B0stanbul_Metrosu)",
+      "note": "Halkalı bus/train hub and M11 Halkalı are integrated."
+    },
+    {
+      "rail_line": "T6",
+      "rail_station": "Kazlıçeşme",
+      "bus_name": "KAZLIÇEŞME",
+      "source_url": "https://tr.wikipedia.org/wiki/Kazl%C4%B1%C3%A7e%C5%9Fme_(%C4%B0stanbul_Tramvay%C4%B1)",
+      "note": "Kazlıçeşme bus/train hub and T6 Kazlıçeşme are integrated."
+    }
+  ]
+}

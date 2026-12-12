@@ -1,7 +1,7 @@
 # RotaİST — arama ve seçim teslim raporu
 
 > **Tarihsel belge:** Bu rapor arama/seçim çalışmasının o tarihteki kaydıdır.
-> Ortak arama artık `src/core/text.hpp` üzerinden iki profilde de çalışır;
+> Ortak arama artık `src/core/text.hpp` üzerinden üç profilde de çalışır;
 > güncel durum [`PROJECT_STATUS.md`](PROJECT_STATUS.md), mimari
 > [`MIMARI.md`](MIMARI.md).
 

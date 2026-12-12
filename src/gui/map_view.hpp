@@ -21,10 +21,12 @@
 namespace rotaist::gui {
 
 struct MapAction {
-    enum Type { None, SetOrigin, SetDest, ToggleSegment, CycleCongestion, OpenStation };
+    enum Type { None, SetOrigin, SetDest, ToggleSegment, CycleCongestion, OpenStation, SelectLeg, PickPoint };
     Type type = None;
     int stop = -1;
     int ride = -1;
+    int leg = -1;              // SelectLeg: RouteResult.overlay.legs indeksi
+    double lat = 0, lon = 0;   // PickPoint: haritadan seçilen koordinat
 };
 
 // Harita üstünde açılan durak seçim kartının durumu (çizimi main_gui yapar).
@@ -73,6 +75,7 @@ private:
     void draw_route(sf::RenderTarget& t, const app::RouteResult& r, const GuiState& st);
     int stop_at(sf::Vector2f p) const;
     int ride_at(sf::Vector2f p) const;
+    int leg_at(const app::MapOverlay& ov, sf::Vector2f p) const;
     static float dist_to_segment(sf::Vector2f p, sf::Vector2f a, sf::Vector2f b);
 
     const Network& net_;

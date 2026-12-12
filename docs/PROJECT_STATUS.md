@@ -1,214 +1,151 @@
 # RotaİST — Proje Durumu
 
-> **Güncel belge:** 6 Aralık 2026. Kanonik çalışma ağacı:
-> `C:\Users\USER\Desktop\Yeni klasör (13)\rota-ist`.
-> Mimari ayrıntılar için tek güncel mimari belgesi
-> [`MIMARI.md`](MIMARI.md). Faz 1/2 raporları tarihsel kayıtlardır; Faz 3 MVP
-> ayrıntısı [`FAZ3_MVP.md`](FAZ3_MVP.md) güncel kapsamı açıklar.
+> **Son güncelleme:** 8 Aralık 2026 · Kanonik proje: `rota-ist/`
+> Mimari: [`MIMARI.md`](MIMARI.md) · Akademik denetim:
+> [`AKADEMIK.md`](AKADEMIK.md) · Testler: bu belge.
 
 ## 1. Kısa özet
 
-RotaİST tek bir C++17 uygulamasıdır. Aynı GUI içinde iki veri profili vardır:
+RotaİST tek bir C++17 uygulamasıdır. Aynı GUI, aynı `RouteProvider` sözleşmesi
+ve aynı `RouteResult` modeli üzerinde üç profil çalışır:
 
-- **Gerçek MVP** (varsayılan, veri geçerliyse): M1B / Marmaray B1 / M4
-  koridoru; OSM raster harita; 18 servis noktası; 14 sürüş kenarı;
-  2 açık aktarma kenarı.
-- **Akademik demo**: 46 durak / 9 hat; şematik harita; temsilî süreler;
-  editör, undo/redo, toplu sorgu ve benchmark.
+| Profil | Kapsam | Durum |
+|---|---|---|
+| **Tüm İstanbul** (varsayılan) | 22.737 durak, 1.192 hat, 9 tür | `INTEGRATED`, `VERIFIED` |
+| Gerçek MVP | M1B + Marmaray B1 + M4; 18 servis noktası | `INTEGRATED`, `VERIFIED` |
+| Demo | 46 durak, 9 hat; şematik harita, editör | `INTEGRATED`, `VERIFIED` |
 
-İki profil de aynı `RouteProvider` sözleşmesini, aynı `RouteResult` modelini,
-aynı arama normalizasyonunu, aynı harita cephesini ve aynı güzergâh panelini
-kullanır. Tek `project()`, tek `RenderWindow`, tek ImGui bağlamı, tek ana
-döngü ve tek `GuiState` vardır.
+Varsayılan açılış Tüm İstanbul'dur. Tam ağ yüklenemezse açık hata gösterilir;
+sessiz demo düşüşü yoktur. Tam ağ yoksa Gerçek MVP, o da yoksa Demo açılır.
 
 ## 2. Durum etiketleri
 
 | Etiket | Anlam |
 |---|---|
-| `NOT_IMPLEMENTED` | Bu sürümde yok; bilinçli kapsam dışı veya henüz yapılmadı. |
-| `PROTOTYPE` | Kod/veri var; üretim rotasına bağlı değil veya insan doğrulaması bekliyor. |
-| `IMPLEMENTED` | Kod ve arayüz mevcut. |
-| `INTEGRATED` | Uygulama akışına bağlı. |
-| `VERIFIED` | Belirtilen otomatik test/CLI/ekran görüntüsü ile sınandı. Fiziksel insan testi anlamına gelmez. |
+| `NOT_IMPLEMENTED` | Yok veya bilinçli kapsam dışı. |
+| `PROTOTYPE` | Kod/veri var; ana akışa bağlı değil veya insan doğrulaması bekler. |
+| `IMPLEMENTED` | Kod ve arayüz var. |
+| `INTEGRATED` | Ana GUI/çalışma akışına bağlı. |
+| `VERIFIED` | Belirtilen otomatik test/ölçümle sınandı; fiziksel insan testi değildir. |
+| `BLOCKED_BY_DATA_OR_LICENSE` | Veri veya lisans yokluğu nedeniyle yapılamaz. |
 
 ## 3. Özellik durumu
 
 | Alan | Durum | Kanıt / sınır |
 |---|---|---|
-| Tek GUI, tek pencere, tek döngü | `INTEGRATED`, `VERIFIED` | `test_architecture`; `main_gui.cpp` |
-| `real_gui.cpp` panel bileşeni | `INTEGRATED`, `VERIFIED` | Pencere/init/loop içermez; `test_architecture` |
-| Demo ağı ve eski özellikler | `IMPLEMENTED`, `INTEGRATED`, `VERIFIED` | 46 durak/9 hat; editör, undo/redo, batch, benchmark testleri |
-| Gerçek MVP grafı | `IMPLEMENTED`, `INTEGRATED`, `VERIFIED` | 18 nokta/14 sürüş/2 aktarma; `test_transit`, `test_app` |
-| Esenler → Göztepe örneği | `INTEGRATED`, `VERIFIED` | 14 sürüş segmenti, 2 aktarma, 17 ziyaret, 15 farklı ad |
-| Ortak Türkçe arama | `IMPLEMENTED`, `INTEGRATED`, `VERIFIED` | `src/core/text.hpp`; iki profilde test |
-| Göztepe / Göztepe Mahallesi ayrımı | `INTEGRATED`, `VERIFIED` | M4 ve M7 ayrı; M7 izole |
-| Profil izolasyonu | `INTEGRATED`, `VERIFIED` | `GuiState::switch_profile`; `test_app` |
-| 0-1 BFS (en az sürüş segmenti) | `IMPLEMENTED`, `INTEGRATED`, `VERIFIED` | `ds::Deque`; `test_transit` |
-| Leksikografik Dijkstra (en az aktarma) | `IMPLEMENTED`, `INTEGRATED`, `VERIFIED` | `ds::MinHeap`; `test_transit` |
-| Kenar dışlama alternatif adayları | `IMPLEMENTED`, `INTEGRATED`, `VERIFIED` | K-shortest değil; `test_transit` |
-| OSM raster harita + ağ/rota overlay | `IMPLEMENTED`, `INTEGRATED`, `VERIFIED` | Otomatik ekran görüntüsü; çevrimdışı karo modu |
-| Başlangıç/varış/aktarma markerları | `INTEGRATED`, `VERIFIED` | Overlay ve görsel inceleme |
-| Otomatik `fit_route` ve bacak odağı | `INTEGRATED`, `VERIFIED` | `test_transit` fit; panelden bacak seçimi |
-| Güzergâh paneli (geniş, kaydırma, resize) | `IMPLEMENTED`, `INTEGRATED`, `VERIFIED` | Kod + ekran görüntüsü; fiziksel sürükleme testi yok |
-| Haritadan bacağa tıklayıp panelde seçme | `NOT_IMPLEMENTED` | Yalnız panel → harita yönü var |
-| CLI profil bayrakları | `IMPLEMENTED`, `VERIFIED` | `--real`, `--demo`, `--real --demo`, `--schematic` |
-| Gerçek CLI | `IMPLEMENTED`, `VERIFIED` | `cli_transit` CTest; 14/2/17 çıktısı |
-| `data/istanbul/` kataloğu | `PROTOTYPE` | `routing_ready=false`; runtime rota kaynağı değil |
-| `data/geodata/metro_station_records.json` | `NOT_IMPLEMENTED` (runtime) | Kod okumaz; `.gitignore`'da; dağıtım dışı |
-| M2 / M3 / M5 / otobüs / vapur | `NOT_IMPLEMENTED` | Bilinçli kapsam dışı |
-| Süre / ücret / canlı sefer | `NOT_IMPLEMENTED` | Bilinmiyorsa null/boş; uydurulmaz |
-| Aktarma yürüme geometrisi | `NOT_IMPLEMENTED` | Düz çizgi bile uydurulmaz |
-| Kanonik fiziksel istasyon kataloğu | `PROTOTYPE` | İnsan onaylı eşleme tamamlanmadı |
-| Fiziksel manuel GUI testi | `NOT VERIFIED` | Otomatik ekran görüntüsü var; insan tıklaması yok |
-| Erişilebilirlik | `NOT_IMPLEMENTED` | Kapsam dışı |
+| Tek GUI, tek pencere, tek döngü | `INTEGRATED`, `VERIFIED` | `main_gui.cpp`; `test_architecture` |
+| Varsayılan Tüm İstanbul profili | `INTEGRATED`, `VERIFIED` | `startup.hpp`; öz-test |
+| Tam ağ arama ve seçim | `INTEGRATED`, `VERIFIED` | 22.737 durak; öz-test |
+| Haritadan durak seçme | `INTEGRATED`, `VERIFIED` | Sentetik SFML olayı; öz-test |
+| Panel → harita bacak seçimi | `INTEGRATED`, `VERIFIED` | Öz-test |
+| Harita → panel bacak seçimi | `INTEGRATED`, `VERIFIED` | Sentetik olay; öz-test |
+| Kümeleme + görünür alan çizimi | `INTEGRATED`, `VERIFIED` | 3.493/22.737 görünür, 248 küme; 1,45 ms |
+| En hızlı rota (0-1 BFS) | `INTEGRATED`, `VERIFIED` | `test_transit`, `test_routing` |
+| En az aktarma (Dijkstra) | `INTEGRATED`, `VERIFIED` | `test_transit`, `test_routing` |
+| Alternatif rota adayları | `INTEGRATED`, `VERIFIED` | K-shortest değil; öz-test |
+| Otomatik rotaya sığdırma | `INTEGRATED`, `VERIFIED` | Öz-test |
+| Tarih ve kalkış saati | `INTEGRATED`, `VERIFIED` | `test_routing`; geçersiz tarih reddi |
+| Başarısız rotada eski overlay temizliği | `INTEGRATED`, `VERIFIED` | Aşama 8 düzeltmesi; öz-test |
+| 9 ulaşım türü | `INTEGRATED`, `VERIFIED` | `test_routing` dokuz tür senaryosu |
+| Çok modlu rota | `INTEGRATED`, `VERIFIED` | Kayıtlı aktarma; `test_routing` |
+| Geometri sınıfları | `INTEGRATED`, `VERIFIED` | Düz/kesikli/çizgisiz; `test_ui_model` |
+| 240 resmî + 108 küratörlü aktarma | `INTEGRATED`, `VERIFIED` | Bağımsız doğrulanmadı etiketi |
+| `calendar_dates.txt` | `BLOCKED_BY_DATA_OR_LICENSE` | Veri paketinde yok |
+| Gerçek yaya ağı/geometrisi | `BLOCKED_BY_DATA_OR_LICENSE` | Lisanslı yaya ağı yok |
+| HAVAİST, minibüs, taksi dolmuş | `NOT_IMPLEMENTED` | Kapsam dışı |
+| Eksik güncel vapur güzergâhları | `NOT_IMPLEMENTED` | Veri eksik |
+| Fiziksel insan faresi testi | `NOT VERIFIED` | Sentetik olay + ekran görüntüsü var |
 
-## 4. Derleme ve test kanıtı
+## 4. Veri paketi
 
-### 4.1 Ortam
+`data/network/network.json` — şema `rotaist.transit.network.v2`, 13,8 MB.
+Kaynak/lisans/hash: `data/network/manifest.json`.
 
-- Windows 11 / MSYS2 **UCRT64**
-- CMake **4.5.1**
-- Ninja **1.13.2**
-- g++ **16.2.0**
-- SFML **2.6.2**
-- Release yapılandırması
+| Ölçü | Sayı |
+|---|---:|
+| Durak | 22.737 |
+| Hat | 1.192 |
+| Desen | 3.059 |
+| Servis geçerli desen | 3.047 |
+| Pozitif kenar süreli desen | 3.046 |
+| Rotaya girebilen durak | 14.408 |
+| Rotaya girebilen hat | 887 |
+| Desensiz hat | 299 |
+| Rotaya girmeyen durak | 8.329 |
+| Aktarma | 348 (240 + 108) |
+| Kullanılmayan aday aktarma | 1.097 |
 
-```powershell
-$env:Path = 'C:\msys64\ucrt64\bin;C:\msys64\usr\bin;' + $env:Path
-$env:MSYSTEM = 'UCRT64'
-cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Release -DCMAKE_PREFIX_PATH='C:/msys64/ucrt64'
-cmake --build build -j 4
-ctest --test-dir build --output-on-failure
+Türler: metro, Marmaray, metrobüs, otobüs, tramvay, vapur, füniküler,
+teleferik, havalimanı otobüsü.
+
+Zaman sınırları:
+
+- İETT otobüs/metrobüs 2026 GTFS; zaman noktaları arası düz mesafeyle
+  interpole edilir (**tahmini**).
+- M1A, M1B, M2, T1, T4, F1 ve Marmaray/vapur tarifelerinin bir kısmı **2024
+  GTFS**'tir; tarihîdir, 2026 tarifesi değildir.
+- Metro süreleri resmî hat süresinden mesafeye göre dağıtılır (**tahmini**).
+- Ortalama bekleme sıklığın yarısıdır; gerçek kalkış saati değildir.
+- `calendar_dates.txt` yoktur; resmî tatil/istisna uygulanamaz.
+
+## 5. Derleme ve test kanıtı
+
+Ortam: Windows 11, MSYS2 UCRT64, CMake 4.5.1, Ninja 1.13.2, g++ 16.2.0,
+SFML 2.6.2, Release, GUI etkin.
+
+```bash
+export PATH=/c/msys64/ucrt64/bin:/c/msys64/usr/bin:$PATH
+cmake -S . -B build-final -G Ninja -DCMAKE_BUILD_TYPE=Release \
+  -DCMAKE_PREFIX_PATH=C:/msys64/ucrt64 -DROTAIST_BUILD_GUI=ON
+cmake --build build-final -j 4
+ctest --test-dir build-final --output-on-failure
 ```
 
-Sonuç: **12/12 CTest geçti** (11 doctest programı + 1 CLI testi).
+- **CTest 17/17** (eski 17 hedefin tamamı korunur).
+- `test_routing`: **9 vaka / 1.081 assertion**.
+- `test_ui_model`: **6 vaka / 86 assertion**.
+- `rotaist-gui --self-test`: **32 kontrol / 0 hata**.
+- Veri hash'leri bu aşamada değişmedi.
 
-### 4.2 Test sayıları
-
-| Test | Test case | Assertion |
-|---|---:|---:|
-| `test_transit` | 5 | 1.402 |
-| `test_app` | 7 | 65 |
-| `test_architecture` | 4 | 23 |
-| `test_ds` | 24 | 193.325 |
-| `test_model` | 8 | 54 |
-| `test_algo` | 16 | 222 |
-| `test_service` | 7 | 44 |
-| `test_search` | 19 | 115 |
-| `test_geo` | 3 | 19 |
-| `test_tiles` | 1 | 8 |
-| `test_istanbul_catalog` | 8 | 35 |
-| **Toplam** | **102** | **195.312** |
-
-`cli_transit` ayrı bir CTest girdisidir; doctest assertion sayısına dahil
+Öz-test sentetik SFML olaylarını gerçek `OsmMap::handle_event` yolundan geçirir.
+Fiziksel fare, canlı pencere sürükleme veya insan gözüyle manuel tıklama testi
 değildir.
 
-### 4.3 CLI doğrulaması
+## 6. Arayüz
 
-```powershell
-.\build\rotaist-transit.exe data/transit M1B:910860019 M4:7706814160
-```
+- 1400×900 ve 1000×650 boyutlarında otomatik ekran görüntüsü alındı.
+- Sağ panelde profil düğmeleri, arama, tarih/saat, mod ve rota özeti görünür.
+- Güzergâh paneli tam genişlikte, dikey kaydırmalı ve yeniden boyutlandırılabilir.
+- Uzun süre/veri notları sarılır; yatay taşma yoktur.
+- Harita 1400×900'de 3.493/22.737 görünür durak, 248 küme; 1000×650'de
+  4.432 görünür, 95 küme.
+- Fiziksel insan tarafından manuel tıklama yapılmadı.
 
-Çıktı:
+## 7. Bilinen sınırlar
 
-```text
-Kısıtlı ağ: 14 sürüş segmenti, 2 aktarma, 17 servis noktası ziyareti,
-15 farklı ad (yaklaşık); süre ve tarife bilinmiyor.
-```
+- HAVAİST, minibüs, taksi dolmuş ve eksik güncel vapur hatları yoktur.
+- Gerçek yaya sokak ağı yoktur; aktarma düz çizgisi yürüme rotası değildir.
+- 299 hattın deseni, 8.329 durağın rotalanabilir deseni yoktur.
+- 348 aktarmanın hiçbiri bağımsız doğrulanmış değildir.
+- `curated_bus_rail` kaynağının URL ve lisans alanı boştur.
+- Alternatif arama K-shortest paths değildir.
+- OSM karo kullanımı ağ ve OSM politikasına bağlıdır.
+- MultiLineString: mevcut veride 0; importer kopuk parçayı birleştirmez,
+  150 m üstü boşlukta geometriyi atlar ve durak polylinesi yedeğine düşer.
 
-Bu çıktı “14 durak” demez; sayaç sözlüğü `PROJECT_STATUS` ve `MIMARI` ile
-aynıdır.
+## 8. Paketleme
 
-### 4.4 GUI otomasyonu
+Kanonik kaynak `rota-ist/` ağacıdır. `build-*`, `tile-cache/`, `imgui.ini`,
+`results.json` ve geçici ekran görüntüleri dağıtım dışıdır. `data/network/`
+izlenmiyor olsa da teslim paketinde **bulunmalıdır**; yoksa Tüm İstanbul profili
+açılmaz. Yeni proje kopyası veya ZIP üretilmedi.
 
-Windows'ta gerçek pencere açılarak otomatik ekran görüntüleri alındı:
+## 9. Aşama 9 — konumdan konuma planlayıcı
 
-```powershell
-.\build\rotaist-gui.exe --real --demo --offline --screenshot gui-smoke-real2.png --frames 25
-.\build\rotaist-gui.exe --demo --offline --screenshot gui-smoke-demo.png --frames 30
-```
-
-Ayrıca bayraksız başlangıç (gerçek profil) ve `--schematic` (demo/şematik)
-kısa duman testleriyle açıldı. Görüntüler incelendi: gerçek profilde Esenler →
-Göztepe rotası, sayaç özeti, OSM atfı ve güzergâh paneli; demo profilinde
-Levent → Kadıköy, 08:00 profili, şematik harita ve editör alt çubuğu görünür.
-Kanıt görselleri
-[`figures/gui-gercek-mvp.png`](figures/gui-gercek-mvp.png) ve
-[`figures/gui-demo-guncel.png`](figures/gui-demo-guncel.png) altındadır.
-
-Bu **fiziksel masaüstünde insan tarafından yapılan manuel tıklama testi
-değildir**. Fare ile panel sürükleme, tüm klavye kısayolları ve dar pencere
-kombinasyonları insan tarafından ayrıca denenmelidir.
-
-## 5. Profil ve CLI davranışı
-
-| Komut | Profil | Başlangıç |
-|---|---|---|
-| `rotaist-gui` | Gerçek (geçerliyse) | OSM; örnek rota yok |
-| `rotaist-gui --real` | Gerçek | OSM; örnek rota yok |
-| `rotaist-gui --demo` | Demo | Şematik; Levent → Kadıköy, 08:00 |
-| `rotaist-gui --real --demo` | Gerçek | OSM; Esenler → Göztepe örneği |
-| `rotaist-gui --schematic` | Demo | Şematik |
-| `rotaist-gui --offline` | Aktif profil | Karo ağı kullanılmaz |
-
-Gerçek veri yüklenemezse `--real` isteği uyarıyla demo profiline düşer.
-İki veri de yoksa uygulama açılmaz ve hata döndürür.
-
-## 6. Gerçek MVP verisi
-
-- 18 servis noktası: M1B 9, B1 4, M4 4, M7 1 izole.
-- 14 sürüş kenarı; her biri doğrulanmış OSM LineString geometrisine sahip.
-- 2 açık aktarma kenarı: Yenikapı (M1B → B1) ve Ayrılık Çeşmesi (B1 → M4).
-- 14 OSM LineString, 294 koordinat.
-- M1A/M1B ortak koridoru yalnız meta veridir; M1A rotalanmaz.
-- M7 Göztepe Mahallesi grafın geri kalanına bağlı değildir.
-
-Esenler → M4 Göztepe:
-
-- 14 sürüş segmenti,
-- 2 aktarma,
-- 17 servis noktası ziyareti,
-- 15 farklı ad (yaklaşık),
-- 5 panel bacağı (3 sürüş + 2 aktarma),
-- süre/ücret/canlı sefer: bilinmiyor.
-
-## 7. Arama ve sayaçlar
-
-Ortak arama `src/core/text.hpp` üzerinden Türkçe katlama, noktalama/boşluk
-toleransı, token ve sınırlı Levenshtein uygular. Ad, ilçe, hat, tür ve alias
-taranır. Aynı adlı farklı servis noktaları birleştirilmez.
-
-Sayaçlar bilinçli olarak ayrıdır:
-
-- `ride_segments`: kullanılan sürüş kenarı; **durak sayısı değil**.
-- `service_point_visits`: başlangıç + her varış; aktarma uçları dahil.
-- `transfers`: kullanılan aktarma kenarı.
-- `unique_named_stations`: yalnız ad eşitliğine göre farklı ad; kanonik
-  fiziksel istasyon sayısı değil.
-
-Bu nedenle “14 sürüş segmenti” ile “14 durak” aynı şey değildir ve arayüzde
-karıştırılmaz.
-
-## 8. Bilinen sınırlar
-
-- Gerçek ağ yalnız dar bir koridordur; İstanbul geneli değildir.
-- M2, M3, M5, otobüs ve vapur yoktur.
-- Süre, bekleme, ücret, canlı sefer, erişilebilirlik ve aktarma yürüme
-  geometrisi yoktur; bilinmeyen değerler null/boş kalır.
-- Alternatif arama K-shortest paths değildir; seçilmiş rotanın kenarlarını
-  dışlayan aday aramasıdır.
-- `data/istanbul/` katalog prototipi runtime ulaşım grafı değildir.
-- `data/geodata/metro_station_records.json` kod tarafından okunmaz ve
-  `.gitignore` ile dağıtım dışında tutulur.
-- Haritadan bacağa tıklayıp panelde seçme henüz yoktur.
-- Fiziksel insan GUI testi, erişilebilirlik ve dar pencere uyumluluğu
-  doğrulanmamıştır.
-- OSM karo kullanımı ağ erişimine ve OSM karo politikasına bağlıdır.
-
-## 9. Paketleme notu
-
-Bu çalışma ağacında yeni proje kopyası, faz klasörü veya ZIP üretilmedi.
-Dağıtım paketi hazırlanırsa `data/geodata/metro_station_records.json`,
-`build/`, `tile-cache/`, `imgui.ini`, `results.json` ve ekran görüntüsü
-geçici dosyaları dışarıda bırakılmalıdır. Kanonik kaynak ağacı Git ile
-izlenen dosyalardır.
+- 160.415 OSM yer/adres kaydı yerel indekste; 18.053 durak ilçesi eşlendi.
+- Birleşik arama, Türkçe katlama, önek, bitişik yazım ve Damerau toleransı.
+- Konum uçları: 6 aday durak, çok kaynaklı Dijkstra, yürüme × 1,30.
+- `test_places` eklendi: CTest 18/18. GUI self-test 42 kontrol, 0 hata.
+- Ekran görüntüleri `docs/screenshots/` altında; fiziksel fare testi yapılmadı.
+- Kısıtlar: gerçek yaya ağı yok (tahmini bağlantı), calendar_dates yok,
+  BBBike extract 34 ilçe içerir, 4.684 durağa ilçe atanamadı.

@@ -1,0 +1,516 @@
+{
+  "coverage": {
+    "candidate_transfers_not_used": 1097,
+    "lines": 1192,
+    "lines_by_mode": {
+      "airport_bus": 35,
+      "bus": 1050,
+      "cable_car": 2,
+      "ferry": 72,
+      "funicular": 4,
+      "marmaray": 2,
+      "metro": 11,
+      "metrobus": 10,
+      "tram": 6
+    },
+    "lines_without_pattern": 299,
+    "lines_without_pattern_by_reason": {
+      "route_record_without_any_trip": 299
+    },
+    "patterns": 3059,
+    "patterns_service_valid": 3047,
+    "rail_schedule_lines": [
+      "F1",
+      "M1A",
+      "M1B",
+      "M2",
+      "T1",
+      "T4"
+    ],
+    "rail_schedule_patterns": 12,
+    "service_reference_date": "2026-12-08",
+    "sources": [
+      "curated_bus_rail",
+      "curated_lines_2026",
+      "iett_gtfs_2026",
+      "iett_stops_2026",
+      "metro_api_2026",
+      "public_transport_gtfs_2024",
+      "rail_transfers_xlsx"
+    ],
+    "stops": 22737,
+    "stops_by_mode": {
+      "airport_bus": 925,
+      "bus": 15389,
+      "cable_car": 4,
+      "ferry": 78,
+      "funicular": 8,
+      "marmaray": 47,
+      "metro": 177,
+      "metrobus": 90,
+      "tram": 91
+    },
+    "stops_in_patterns": 14445,
+    "transfers": 348,
+    "verified_transfers": 348
+  },
+  "expired_patterns_not_routable": [],
+  "generated_at": "2026-12-07T12:32:40Z",
+  "gtfs_validation": {
+    "duplicate_stop_sequence": 45,
+    "geometry_multiline_features": 0,
+    "geometry_multiline_parts": 0,
+    "geometry_type_LineString": 7401,
+    "line_codes": 1095,
+    "patterns_official_geometry": 2868,
+    "patterns_stop_polyline": 12,
+    "routes": 9274,
+    "routes_without_trips": 6394,
+    "trips": 135625
+  },
+  "limitations": [
+    "IETT GTFS 2026 covers bus and metrobus. Non-timepoint stop times are interpolated from timepoints using straight-line distances; these are estimates.",
+    "M1A, M1B, M2 (main line and Seyrantepe shuttle), T1, T4 and F1 rail timetables (trips, first/last departure, weekday/weekend headways) come from the licensed 2024 public transport GTFS snapshot. They are dated, not 2026, and are marked Gtfs2024Stale. Lines whose 2026 topology no longer matches the 2024 stop sequence or service level (M3, M4, M5, M7, M9, T3), whose stop names cannot be matched unambiguously (M6), or that have fewer than 10 trips in the snapshot (M8) are left without a timetable rather than approximated.",
+    "Metro İstanbul API station order is source order, not independently validated topology. Same-named stations are kept as separate stop records.",
+    "M11, T2 and T6 station lists and coordinates are curated from Wikipedia/OSM Nominatim; M11 includes the 20 June 2026 Halkalı extension. Coordinates are not platform geometry.",
+    "Marmaray and ferry schedules/geometry come from the 2024 public transport GTFS snapshot; they are dated and not current.",
+    "Regular bus–rail transfers are not inferred from name or proximity. Only the official rail/metrobus/ferry transfer list and a small curated bus-rail hub list are used in routing. Candidate bus-rail pairs are written separately for review.",
+    "Walking distances are straight-line estimates multiplied by 1.15; no street-network walking routing is implemented.",
+    "Accessibility data is insufficient for accessible routing; the mode is disabled rather than guessed.",
+    "No live status, real-time arrivals, fares, or vehicle positions are included.",
+    "Bus geometry uses official IETT route geometry where the GTFS route_code matches GUZERGAH_KODU; otherwise stop-to-stop polylines are used and labelled stop_polyline.",
+    "The İETT GTFS feed has no shapes.txt; official bus geometry comes only from the separate İETT Hat Güzergâhları GeoJSON dataset, matched by route_code == GUZERGAH_KODU.",
+    "The geometry dataset contains only LineString features (no MultiLineString), so no geometry part is discarded; the importer joins MultiLineString parts end-to-end if a future release introduces them.",
+    "299 İETT route_short_name values have route records but zero trips in trips.txt and therefore no service pattern; they are listed in no_pattern_lines.json and are not routable.",
+    "The GTFS feed has no calendar_dates.txt, so service validity is the weekly calendar only: service_id 0/6/7 valid 2026-03-16..2026-12-31.",
+    "OSM raster tiles and OSM-derived coordinates require OpenStreetMap/ODbL attribution."
+  ],
+  "network_bytes": 14945284,
+  "network_file": "network.json",
+  "network_sha256": "344bb9656c15e9b1105c926810ff56803f5de4cea4057e536710fb9430a27154",
+  "schema": "rotaist.transit.manifest.v2",
+  "service_calendar": {
+    "0": {
+      "active_on_reference_date": true,
+      "end": "20261231",
+      "name": "WEEKDAYS",
+      "start": "20260316",
+      "weekdays": [
+        "1",
+        "1",
+        "1",
+        "1",
+        "1",
+        "0",
+        "0"
+      ]
+    },
+    "109": {
+      "active_on_reference_date": false,
+      "end": "20241231",
+      "name": "GTFS 2024 service 109",
+      "start": "20221231",
+      "weekdays": [
+        "0",
+        "0",
+        "0",
+        "0",
+        "0",
+        "1",
+        "1"
+      ]
+    },
+    "23": {
+      "active_on_reference_date": false,
+      "end": "20241231",
+      "name": "GTFS 2024 service 23",
+      "start": "20221231",
+      "weekdays": [
+        "1",
+        "1",
+        "1",
+        "1",
+        "1",
+        "0",
+        "0"
+      ]
+    },
+    "24": {
+      "active_on_reference_date": false,
+      "end": "20241231",
+      "name": "GTFS 2024 service 24",
+      "start": "20221231",
+      "weekdays": [
+        "0",
+        "0",
+        "0",
+        "0",
+        "0",
+        "1",
+        "0"
+      ]
+    },
+    "25": {
+      "active_on_reference_date": false,
+      "end": "20241231",
+      "name": "GTFS 2024 service 25",
+      "start": "20221231",
+      "weekdays": [
+        "0",
+        "0",
+        "0",
+        "0",
+        "0",
+        "0",
+        "1"
+      ]
+    },
+    "308": {
+      "active_on_reference_date": false,
+      "end": "20190603",
+      "name": "GTFS 2024 service 308",
+      "start": "20190506",
+      "weekdays": [
+        "0",
+        "0",
+        "0",
+        "0",
+        "0",
+        "0",
+        "0"
+      ]
+    },
+    "309": {
+      "active_on_reference_date": false,
+      "end": "20190603",
+      "name": "GTFS 2024 service 309",
+      "start": "20190506",
+      "weekdays": [
+        "0",
+        "0",
+        "0",
+        "0",
+        "0",
+        "0",
+        "0"
+      ]
+    },
+    "310": {
+      "active_on_reference_date": false,
+      "end": "20230902",
+      "name": "GTFS 2024 service 310",
+      "start": "20190902",
+      "weekdays": [
+        "0",
+        "0",
+        "0",
+        "0",
+        "0",
+        "1",
+        "1"
+      ]
+    },
+    "41": {
+      "active_on_reference_date": false,
+      "end": "20241231",
+      "name": "GTFS 2024 service 41",
+      "start": "20221231",
+      "weekdays": [
+        "1",
+        "1",
+        "1",
+        "1",
+        "1",
+        "1",
+        "0"
+      ]
+    },
+    "42": {
+      "active_on_reference_date": false,
+      "end": "20241231",
+      "name": "GTFS 2024 service 42",
+      "start": "20221231",
+      "weekdays": [
+        "1",
+        "1",
+        "1",
+        "1",
+        "1",
+        "1",
+        "1"
+      ]
+    },
+    "6": {
+      "active_on_reference_date": false,
+      "end": "20261231",
+      "name": "SATURDAY",
+      "start": "20260316",
+      "weekdays": [
+        "0",
+        "0",
+        "0",
+        "0",
+        "0",
+        "1",
+        "0"
+      ]
+    },
+    "7": {
+      "active_on_reference_date": false,
+      "end": "20261231",
+      "name": "SUNDAY",
+      "start": "20260316",
+      "weekdays": [
+        "0",
+        "0",
+        "0",
+        "0",
+        "0",
+        "0",
+        "1"
+      ]
+    }
+  },
+  "service_reference_date": "2026-12-08",
+  "sources": [
+    {
+      "files": [],
+      "license": "",
+      "license_url": "",
+      "name": "curated_bus_rail",
+      "provider": "",
+      "retrieved_at": "2026-12-07T12:32:40Z",
+      "url": ""
+    },
+    {
+      "effective_date": "2026-12-07",
+      "files": [
+        {
+          "bytes": 4755,
+          "path": "data/network/curated_lines.json",
+          "sha256": "4ce4c08ce871161ca9e3f9f7f9c12b3fb81c12c6771b28b1abdb38bbcdc89ec3"
+        }
+      ],
+      "license": "Kaynak sayfalarının lisansları; OSM koordinatları ODbL",
+      "license_url": "https://www.openstreetmap.org/copyright",
+      "name": "Küratörlü M11 / T2 / T6 hatları",
+      "notes": "M11 station list includes the 20 June 2026 Halkalı extension. Coordinates are OSM Nominatim geocodes, not platform geometry.",
+      "provider": "RotaİST küratörlü veri",
+      "retrieved_at": "2026-12-07T12:32:40Z",
+      "url": "https://tr.wikipedia.org/wiki/M11_(%C4%B0stanbul_Metrosu)",
+      "validation_status": "curated_station_list_and_coordinates"
+    },
+    {
+      "effective_date": "2026-03-16/2026-12-31",
+      "files": [
+        {
+          "bytes": 114,
+          "path": "agency1.csv",
+          "sha256": "c98f1b507ab5978f4b2c256ef479ccdd777dc504c7dd06aab5ba2a730599be22"
+        },
+        {
+          "bytes": 232,
+          "path": "calendar1.csv",
+          "sha256": "16126b2194aa7345af8bdd370ac9605ba20863f5d50fe4bacd0dd27e98ecfe0c"
+        },
+        {
+          "bytes": 257253099,
+          "path": "iett_routes.geojson",
+          "sha256": "8b0a3678cc4f7d8461a0c890924382b14dfd98a17affee542e8eed7acaec9fcb"
+        },
+        {
+          "bytes": 7104408,
+          "path": "iett_stops.geojson",
+          "sha256": "2878d68312470a427d47d1cd5688a51d22c79d0941a7af89a0e8ed985555b0d3"
+        },
+        {
+          "bytes": 812544,
+          "path": "routes1.csv",
+          "sha256": "830aa6fec981a699d8164bd5569a1c90e7154b95f713be3fc1327a9ac71cbc3a"
+        },
+        {
+          "bytes": 149982021,
+          "path": "stop_times1_full/stop_times.txt",
+          "sha256": "94a979b8e23b35651f1e60a02747274fe6822781a8324e7a7fb7a7ac95b66ae8"
+        },
+        {
+          "bytes": 1520163,
+          "path": "stops1.csv",
+          "sha256": "fe68b255378db380aee114ab8f93002c7a23aaf32850c5cd35db419d611382bc"
+        },
+        {
+          "bytes": 5817064,
+          "path": "trips1.csv",
+          "sha256": "770bb89b6de173a86bfd7ed4619cfdf2dd1a8ddf81b2179f0e9c45b785ca7b7c"
+        }
+      ],
+      "license": "İstanbul Büyükşehir Belediyesi Açık Veri Lisansı",
+      "license_url": "https://data.ibb.gov.tr/license",
+      "name": "İETT GTFS 2026",
+      "notes": "Semicolon-delimited UTF-8 GTFS published as separate CSVs: agency, routes, trips, stops, calendar and stop_times. The feed contains no shapes.txt, calendar_dates.txt or frequencies.txt, so route geometry comes from the separate official GeoJSON dataset and headways are derived from trip departure times. Non-timepoint stop times are interpolated between timepoints. 299 route_short_name values have route records but zero trips and are therefore not routable.",
+      "provider": "İstanbul Büyükşehir Belediyesi / İETT",
+      "published_at": "2026-04-21",
+      "retrieved_at": "2026-12-07T12:32:40Z",
+      "url": "https://data.ibb.gov.tr/dataset/iett-gtfs-verisi",
+      "validation_status": "parsed_full_stop_times_service_checked"
+    },
+    {
+      "effective_date": "2026",
+      "files": [
+        {
+          "bytes": 114,
+          "path": "agency1.csv",
+          "sha256": "c98f1b507ab5978f4b2c256ef479ccdd777dc504c7dd06aab5ba2a730599be22"
+        },
+        {
+          "bytes": 232,
+          "path": "calendar1.csv",
+          "sha256": "16126b2194aa7345af8bdd370ac9605ba20863f5d50fe4bacd0dd27e98ecfe0c"
+        },
+        {
+          "bytes": 257253099,
+          "path": "iett_routes.geojson",
+          "sha256": "8b0a3678cc4f7d8461a0c890924382b14dfd98a17affee542e8eed7acaec9fcb"
+        },
+        {
+          "bytes": 7104408,
+          "path": "iett_stops.geojson",
+          "sha256": "2878d68312470a427d47d1cd5688a51d22c79d0941a7af89a0e8ed985555b0d3"
+        },
+        {
+          "bytes": 812544,
+          "path": "routes1.csv",
+          "sha256": "830aa6fec981a699d8164bd5569a1c90e7154b95f713be3fc1327a9ac71cbc3a"
+        },
+        {
+          "bytes": 149982021,
+          "path": "stop_times1_full/stop_times.txt",
+          "sha256": "94a979b8e23b35651f1e60a02747274fe6822781a8324e7a7fb7a7ac95b66ae8"
+        },
+        {
+          "bytes": 1520163,
+          "path": "stops1.csv",
+          "sha256": "fe68b255378db380aee114ab8f93002c7a23aaf32850c5cd35db419d611382bc"
+        },
+        {
+          "bytes": 5817064,
+          "path": "trips1.csv",
+          "sha256": "770bb89b6de173a86bfd7ed4619cfdf2dd1a8ddf81b2179f0e9c45b785ca7b7c"
+        }
+      ],
+      "license": "İstanbul Büyükşehir Belediyesi Açık Veri Lisansı",
+      "license_url": "https://data.ibb.gov.tr/license",
+      "name": "İETT Otobüs Durakları GeoJSON 2026",
+      "notes": "Current stop coordinates; fallback to normalized GTFS coordinates.",
+      "provider": "İstanbul Büyükşehir Belediyesi / İETT",
+      "retrieved_at": "2026-12-07T12:32:40Z",
+      "url": "https://data.ibb.gov.tr/dataset/af3c70e8-82d6-44e2-84cf-2e364c242227",
+      "validation_status": "matched_stop_code"
+    },
+    {
+      "effective_date": "2026-12-07",
+      "files": [
+        {
+          "bytes": 60095,
+          "path": "data/geodata/metro_station_records.json",
+          "sha256": "c0353075a23ff9d744f98e80de4e34885b746919b9911d917f85b52aa1a09c13"
+        }
+      ],
+      "license": "İstanbul Büyükşehir Belediyesi Açık Veri Lisansı",
+      "license_url": "https://data.ibb.gov.tr/license",
+      "name": "Metro İstanbul GetStations 2026",
+      "notes": "248 station-line records; same-named stations are kept separate.",
+      "provider": "Metro İstanbul / İBB",
+      "retrieved_at": "2026-12-07T12:32:40Z",
+      "url": "https://api.ibb.gov.tr/MetroIstanbul/api/MetroMobile/V2/GetStations",
+      "validation_status": "source_order_only_not_topology"
+    },
+    {
+      "effective_date": "2024-12-31",
+      "files": [
+        {
+          "bytes": 1218,
+          "path": "agency2.csv",
+          "sha256": "651f34391e06b8a2ae6d69caa868a6b95b9364061e7ab53e55d30fa900e73656"
+        },
+        {
+          "bytes": 1883,
+          "path": "calendar2.csv",
+          "sha256": "97ec0e730189551053b4fbcddac2b801a9bcf76dc94cae6ad586feb7c1ec2d4f"
+        },
+        {
+          "bytes": 40394,
+          "path": "routes2.csv",
+          "sha256": "552adddb25d53bc1484b9c612f620c417cf2ed6dfc4da2387fa6fe8b5a655400"
+        },
+        {
+          "bytes": 7542375,
+          "path": "shapes2.csv",
+          "sha256": "30c7b28e8074d5a053eb517b46f24bed0dbd58ad50bd0f376ae0719c1f9b297d"
+        },
+        {
+          "bytes": 11830634,
+          "path": "stop_times2.csv",
+          "sha256": "dad8249b6179e367ea40cab25bb5045187ddb6edd31cd9a273bbf2cf2b637500"
+        },
+        {
+          "bytes": 506282,
+          "path": "stops2.csv",
+          "sha256": "7f1f32a945fc03b8d792fe4aee19fc478ff7aee6b8338c123e7ef97cd6aee40c"
+        },
+        {
+          "bytes": 688498,
+          "path": "trips2.csv",
+          "sha256": "34e059c18f52ec4a413cbf6da37cf1d6bde9982efdcee0987ca32e2f4915b517"
+        }
+      ],
+      "license": "İstanbul Büyükşehir Belediyesi Açık Veri Lisansı",
+      "license_url": "https://data.ibb.gov.tr/license",
+      "name": "İBB Public Transport GTFS 2024",
+      "notes": "Used for Marmaray, ferries, F2/F3 and dated rail edge times. Not current.",
+      "provider": "İstanbul Büyükşehir Belediyesi",
+      "retrieved_at": "2026-12-07T12:32:40Z",
+      "url": "https://data.ibb.gov.tr/dataset/public-transport-gtfs-data",
+      "validation_status": "parsed_2024_snapshot"
+    },
+    {
+      "effective_date": "2026",
+      "files": [
+        {
+          "bytes": 12645,
+          "path": "rail_transfers.xlsx",
+          "sha256": "f91eb7cfa87b49cd521d0b875ee56a63751ce108532707cd37344dbaeb539142"
+        }
+      ],
+      "license": "İstanbul Büyükşehir Belediyesi Açık Veri Lisansı",
+      "license_url": "https://data.ibb.gov.tr/license",
+      "name": "Raylı Sistem Aktarma Bilgileri",
+      "notes": "Official rail/metrobus/ferry transfer pairs; mapped to stop IDs by station name.",
+      "provider": "İstanbul Büyükşehir Belediyesi",
+      "retrieved_at": "2026-12-07T12:32:40Z",
+      "url": "https://data.ibb.gov.tr/dataset/366f381b-479f-44e2-9c1e-b48f1e096e44",
+      "validation_status": "official_transfer_list"
+    }
+  ],
+  "warnings": [
+    "IETT stops: 15112 matched to current stop GeoJSON, 278 used GTFS coordinates.",
+    "IETT calendar: 3 service_id; active on 2026-12-08: 0",
+    "IETT routes: 9274 route variants (6394 without any trip), 135625 trips, 1095 line codes.",
+    "Reusing SQLite stop_times cache (6155692 rows).",
+    "IETT geometry: 7401 features, 7401 route codes.",
+    "IETT patterns: 2880 unique stop sequences.",
+    "2024 GTFS: 77 selected routes, 139 patterns (plus M2 lookup).",
+    "Metro API: 248 records, 18 lines.",
+    "Curated lines: 3.",
+    "2024 GTFS rail schedules: 12 patterns on 6 lines (F1, M1A, M1B, M2, T1, T4); topology-mismatched lines left without timetable: M3, M4, M5, M6, M7, M8, M9, T3.",
+    "Transfer candidate too far, skipped: Zeytinburnu <-> Zeytinburnu (2203 m)",
+    "Transfer candidate too far, skipped: Bakırköy-İncirli <-> Bakırköy Sahil (2609 m)",
+    "Transfer candidate too far, skipped: Bakırköy-İncirli <-> Bakırköy Sahil (2609 m)",
+    "Transfer candidate too far, skipped: İncirli <-> Bakırköy Sahil (2700 m)",
+    "Transfer candidate too far, skipped: Zeytinburnu <-> Zeytinburnu (2152 m)",
+    "Official transfers: 160 directed pairs.",
+    "Curated bus-rail transfers: 16 hubs.",
+    "Unverified bus-rail candidates: 1097 (not used in routing).",
+    "Lines without a service pattern: 299 {'route_record_without_any_trip': 299}"
+  ]
+}

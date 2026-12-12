@@ -1,352 +1,281 @@
 # RotaİST — Güncel Mimari
 
-> Bu belge, RotaİST'in **tek güncel mimari belgesidir** (6 Aralık 2026).
-> Güncel durum, test kanıtları ve bilinen sınırlar için
-> [`PROJECT_STATUS.md`](PROJECT_STATUS.md) esas alınır. Faz 1 ve Faz 2 teslim
-> raporları tarihsel kayıtlardır; güncel MVP kapsamı için
-> [`FAZ3_MVP.md`](FAZ3_MVP.md) okunmalıdır. Bu belgeyle çelişen eski raporlarda
-> bu belge geçerlidir.
+> Son güncelleme: 8 Aralık 2026. Durum/test: [`PROJECT_STATUS.md`](PROJECT_STATUS.md).
+> Veri yapıları: [`AKADEMIK.md`](AKADEMIK.md). Çelişkide gerçek kaynak kod geçerlidir.
 
 ## 1. Tek uygulama ilkesi
 
-RotaİST artık iki ayrı GUI değil, **tek bir C++17 uygulamasıdır**:
+RotaİST tek bir C++17 uygulamasıdır:
 
-- Tek `project()` ve tek `rotaist-gui` hedefi.
-- Tek `sf::RenderWindow`, tek ImGui bağlamı (`Init`/`Shutdown`), tek ana döngü.
-- Tek `gui::GuiState` ve tek olay döngüsü.
-- Demo ağı ile gerçek MVP ağı aynı `RouteProvider` sözleşmesini kullanır.
-- `src/gui/real_gui.cpp` bağımsız bir uygulama değildir; yalnız gerçek profil
-  panelinin ImGui bileşenidir. İçinde pencere, init veya döngü yoktur.
-
-Bu ilke `tests/test_architecture.cpp` tarafından kaynak düzeyinde denetlenir:
-`main_gui.cpp` içinde bir `RenderWindow`, bir `ImGui::SFML::Init`, bir `main`,
-bir `while (window.pollEvent(e))` bulunur; `real_gui.cpp` bunların hiçbirini
-içermez.
+- Tek `project()`, tek `rotaist-gui` hedefi.
+- Tek `sf::RenderWindow`, tek ImGui bağlamı, tek ana döngü.
+- Tek `gui::GuiState`, tek harita cephesi (`UnifiedMap`), tek `RouteResult`.
+- Üç profil aynı `RouteProvider` sözleşmesini kullanır.
+- `src/gui/real_gui.cpp` bağımsız uygulama değildir; yalnız panel bileşenidir.
+  `test_architecture` pencere/init/döngü içermediğini denetler.
 
 ## 2. Katmanlar
 
 ```
-                         +---------------------------+
-                         |        rotaist-gui        |
-                         | main_gui.cpp              |
-                         | GuiState + UnifiedMap     |
-                         +-------------+-------------+
-                                       |
-                    +------------------+------------------+
-                    |                                     |
-          +---------v----------+               +----------v---------+
-          |   rotaist_app      |               |  GUI çizim/olay    |
-          | RouteProvider      |               |  MapView / OsmMap  |
-          | RouteResult        |               |  real_gui paneli   |
-          | MapOverlay         |               +--------------------+
-          +----+----------+----+
-               |          |
-   +-----------v--+   +---v----------------+
-   | DemoProvider |   | TransitProvider    |
-   | Network      |   | TransitGraph       |
-   | Planner      |   | 0-1 BFS / Dijkstra |
-   | Search       |   | arama              |
-   +--------------+   +--------------------+
-               \          /
-            +---v--------v---+
-            |  rotaist_core  |
-            | DS + model +   |
-            | demo algo/I-O  |
-            +----------------+
++---------------------------+
+|        rotaist-gui        |
+| main_gui  GuiState        |
+| UnifiedMap / OsmMap       |
+| MapView / real_gui panel  |
++-------------+-------------+
+              |
++-------------v-------------+
+|        rotaist_app        |
+| RouteProvider / Result    |
+| Demo / Transit / Full     |
++------+-------------+------+
+       |             |
++------v------+  +---v------------------+
+| rotaist_core|  | rotaist_transit      |
+| DS + demo   |  | TransitGraph (MVP)   |
+| model/algo  |  | transit::Network     |
+| I/O/servis  |  | (tam İstanbul)       |
++-------------+  +----------------------+
 ```
 
-Katman kuralları:
+- `rotaist_core`: elle yazılmış veri yapıları, demo `Network`,
+  `RoutePlanner`, `StopSearchService`, `NetworkEditor`, I/O, benchmark.
+- `rotaist_transit`: dar `TransitGraph` (M1B/B1/M4) ve tam İstanbul
+  `transit::Network` modeli + rota motoru.
+- `rotaist_istanbul_catalog`: çevrimdışı veri denetimi; rota grafı üretmez.
+- `rotaist_app`: üç sağlayıcı ve ortak model.
+- `rotaist-gui`: yalnız çizim/olay; rota ve arama sağlayıcı üzerinden.
 
-- `rotaist_core`: elle yazılmış veri yapıları, demo `Network`, demo
-  algoritmaları, I/O ve demo arama servisi. Gerçek MVP'den bağımsızdır.
-- `rotaist_transit`: yalnız doğrulanmış `data/transit/` verisini yükleyen
-  `TransitGraph`. Demo `Network`'ten bağımsızdır.
-- `rotaist_app`: iki veri kaynağını ortak `RouteProvider`, `RouteResult` ve
-  `MapOverlay` modeline bağlar. GUI'nin rota/arama için gördüğü sözleşme budur.
-- `rotaist-gui`: arama, rota, harita ve paneli çizer. Arama/rota çağrıları
-  aktif `RouteProvider` üzerinden yapılır. OSM ağ katmanı bir kez doğrulanmış
-  `TransitGraph` geometrisinden kurulur; bu, rota motorunu ikinci kez
-  çalıştırmak değil, haritada gösterilecek doğrulanmış çizgileri hazırlamaktır.
+## 3. Başlangıç ve profil izolasyonu
 
-## 3. Çalışma zamanı ve profil izolasyonu
+`src/gui/startup.hpp` varsayılan profili seçer:
 
-`main_gui.cpp` başlangıçta iki veri profilini de yüklemeyi dener:
-
-| Durum | Varsayılan profil |
+| Durum | Profil |
 |---|---|
-| Gerçek `data/transit` geçerli | **Gerçek MVP** |
-| Gerçek veri yok, demo var | Demo |
-| İkisi de yok | Uygulama açılmaz, hata verir |
+| Tam ağ hazır | **Tüm İstanbul** |
+| Tam ağ yok, Gerçek MVP hazır | Gerçek MVP |
+| Yalnız demo hazır | Demo |
+| Hiçbiri yok | Uygulama açılmaz, hata verir |
 
-Profil değişimi `GuiState::switch_profile()` ile yapılır. Bu fonksiyon:
+`--full`, `--real`, `--demo` ve `--schematic` bu seçimi geçersiz kılar. Tam ağ
+yüklenemezse panelde kırmızı hata ve başlangıç bildirimi vardır; sessiz demo
+düşüşü yoktur.
 
-- `origin`/`dest` indekslerini `-1` yapar,
-- arama metinlerini temizler,
-- önceki `routes`/`has_result`/`selected_leg` sonuçlarını siler,
-- modu profile göre sıfırlar (`Real` → en az durak, `Demo` → hızlı),
-- demo düzenleme ve saat durumunu kapatır.
+`GuiState::switch_profile()`:
 
-Böylece demo durak indeksleri ile gerçek servis noktası indeksleri asla aynı
-seçim uzayında karışmaz. Harita da `UnifiedMap::set_style()` ile değişir:
-gerçek profil OSM, demo profil şematik harita kullanır.
+- `origin`/`dest` = -1, arama metinleri temiz,
+- `routes`/`has_result`/`selected_leg` temiz,
+- mod profile göre sıfır (`Real` → en az durak, diğerleri → hızlı),
+- tarih/saat, demo düzenleme ve bacak odağı kapanır.
+
+`main_gui` ayrıca harita overlay'ini, seçili durakları ve kartı temizler.
+Böylece profil indeks uzayları karışmaz.
 
 ## 4. Ortak sözleşme
 
-### 4.1 `RouteProvider`
+### 4.1 RouteProvider — `src/app/route_api.hpp`
 
-`src/app/route_api.hpp` içindeki soyut arayüz:
+- `profile()`, `title()`, `scope_note()`, `data_note()`, `schedule_note()`
+- `ready()`, `error()`, `place_count()`, `place(index)`
+- `search(query, limit)`, `routable_place(index)`
+- `routes(from, to, options)`, `supports_mode(mode)`, `supports_editing()`
 
-- `profile()`, `title()`, `scope_note()`, `data_note()`
-- `ready()`, `error()`
-- `place_count()`, `place(index)`
-- `search(query, limit)`
-- `routes(from, to, options)`
-- `supports_mode(mode)`, `supports_editing()`
+`RouteOptions`: mod, kalkış dakikası, ağırlıklar, alternatif sayısı,
+`service_date`, maksimum yürüme.
 
-Demo sağlayıcısı tüm demo modlarını ve düzenlemeyi destekler. Gerçek sağlayıcı
-yalnız `FewestStops` ve `FewestTransfers` destekler; düzenleme yoktur.
-
-### 4.2 `RouteResult` ve sayaçlar
-
-`RouteResult`, harita ve güzergâh panelinin **tek ortak modelidir**. Aynı sonuç
-nesnesinden hem çizim hem metin üretilir.
+### 4.2 RouteResult ve sayaçlar
 
 | Alan | Anlam |
 |---|---|
-| `ride_segments` | Kullanılan **sürüş kenarı** sayısı. “Durak sayısı” değildir. |
-| `service_point_visits` | Başlangıç + her kenarın varışı; aktarma uçları dahil. |
-| `transfers` | Kullanılan **aktarma kenarı** sayısı. |
-| `unique_named_stations` | Yalnız ad eşitliğine göre farklı ad sayısı; kanonik fiziksel istasyon sayısı değildir. |
-| `legs` | Aynı hat üzerindeki ardışık sürüşlerin gruplandığı bacaklar; aktarmalar ayrı bacak. |
-| `time_known` / `time_note` | Gerçek profilde `false`; süre uydurulmaz. |
-| `overlay` | Haritanın tükettiği `MapOverlay`. |
+| `ride_segments` | Kullanılan sürüş kenarı; durak sayısı değil |
+| `service_point_visits` | Başlangıç + her varış; aktarma uçları dahil |
+| `transfers` | Kullanılan aktarma kenarı |
+| `unique_named_stations` | Yalnız ad eşitliği; kanonik istasyon değil |
+| `legs` | Aynı hattaki ardışık sürüşler + ayrı aktarma bacakları |
+| `time_known` / `time_estimated` / `time_note` | Bilinmeyen/tahmini süre ayrımı |
+| `overlay` | Haritanın tükettiği `MapOverlay` |
 
-Esenler → M4 Göztepe örneğinde:
+Esenler → M4 Göztepe: **14 sürüş segmenti, 2 aktarma, 17 ziyaret, 16 farklı ad
+(yaklaşık), 5 panel bacağı**. "14 durak" denmez.
 
-- **14 sürüş segmenti** (14 durak değil),
-- **2 aktarma**,
-- **17 servis noktası ziyareti**,
-- **15 farklı ad (yaklaşık)**,
-- 5 güzergâh bacağı: 3 sürüş + 2 aktarma.
+### 4.3 MapOverlay
 
-`route_count_summary()` bu dili tek yerde üretir; GUI ve CLI aynı terimleri
-kullanır. “14 durak” ifadesi gerçek MVP için kullanılmaz.
+- `geographic=true`: x=lat, y=lon.
+- `route`, `start`, `end`, `transfers`, `legs`.
+- Sürüş bacağı `LegGeometry` ve doğrulanmış/kaynaklı noktalar taşır.
+- Aktarma bacağı yürüme geometrisi taşımaz; yalnız uçlar ve kayıtlı mesafe.
+- `LegGeometry`: `Official`, `Gtfs2024`, `StopPolyline`, `Schematic`, `None`.
+  Etiketler "bağımsız doğrulanmadı" der; hiçbiri "kesin doğrulanmış" değildir.
 
-### 4.3 `MapOverlay`
+## 5. Tam İstanbul yolu
 
-`MapOverlay`, koordinat sistemini `geographic` ile bildirir:
+### 5.1 Veri
 
-- `geographic=true`: x=lat, y=lon (gerçek MVP).
-- `geographic=false`: şematik x/y (demo).
+`transit::Network::load("data/network/network.json")`:
 
-Alanlar:
+- şema, durak/hat/desen kimlikleri, koordinatlar ve servis alanlarını doğrular,
+- 22.737 durak, 1.192 hat, 3.059 desen yükler,
+- 3.046 pozitif süreli deseni rotalanabilir sayar,
+- desensiz durağı rotalanamaz işaretler,
+- `network.json` yoksa/bozuksa açık hata döndürür.
 
-- `route`: fit/kadraj için tüm doğrulanmış noktalar,
-- `start`, `end`: başlangıç/varış işaretleri,
-- `transfers`: aktarma uç noktaları (gerçekte iki aktarma → 4 nokta),
-- `legs`: seçilebilir bacaklar; sürüş bacağı doğrulanmış OSM geometrisini taşır,
-  aktarma bacağının `points` alanı **boştur** (yürüme geometrisi uydurulmaz).
+### 5.2 En hızlı — 0-1 BFS
 
-## 5. Demo yolu
+- Sürüş kenarı 1, aktarma 0.
+- Elle yazılmış `ds::Deque`; 0 öne, 1 arkaya.
+- Bayat kayıt `du != dist[u]` ile atılır.
+- **O(V+E)**.
 
-Demo profili eski akademik ağı korur:
+### 5.3 En az aktarma — leksikografik Dijkstra
+
+- Öncelik `(aktarma, sürüş segmenti)`.
+- Elle yazılmış `ds::MinHeap`.
+- **O((V+E) log V)**.
+
+### 5.4 Alternatifler
+
+`alternative_candidates()` seçili rotanın kenarlarını sırayla dışlar ve aynı
+modda yeniden arar. Sonuçlar imza ile tekilleşir. **K-shortest paths değildir.**
+
+### 5.5 Sonuç dönüşümü
+
+`FullRouteProvider` ham `Step` dizisini panel bacaklarına çevirir:
+
+- aynı hattaki ardışık sürüşler tek bacak,
+- her aktarma ayrı bacak,
+- sürüş bacağı durak listesi + geometri sınıfı + kaynak notu taşır,
+- aktarma bacağı kayıtlı mesafe/kaynak/doğrulama durumu taşır,
+- süre notu 2024/tahmini/bilinmeyen ayrımını yazar.
+
+## 6. Demo yolu
 
 - `Network`: 46 durak, 9 hat, 57 segment, 66 durum, 162 kenar.
 - `RoutePlanner`: hızlı/dengeli/konfor/az aktarma/az durak, saat profili,
   seferli mod, alternatifler.
-- `StopSearchService`: HashMap + Trie + AVL + sınırlı Levenshtein.
-- `NetworkEditor`: segment kapatma/açma, yoğunluk, undo/redo, toplu sorgu.
+- `StopSearchService`: HashMap + AVL aralık indeksleri + Trie + sınırlı
+  Levenshtein.
+- `NetworkEditor`: segment kapatma/açma, yoğunluk, iki Stack ile undo/redo,
+  toplu sorgu.
+- `DemoRouteProvider` sonucu ortak `RouteResult`'a çevirir; süreler temsilîdir.
 
-`DemoRouteProvider`, `Route` sonucunu ortak `RouteResult`'a çevirir. Şematik
-overlay, `state_path` üzerindeki duraklardan üretilir; süreler demo ağının
-temsilî değerleridir ve arayüzde bu şekilde etiketlenir. Demo düzenleme,
-undo/redo, batch ve benchmark akışları korunmuştur.
+## 7. Arama
 
-## 6. Gerçek MVP yolu
+- `src/core/text.hpp`: Türkçe katlama, noktalama/boşluk normalizasyonu,
+  tokenize, sınırlı Levenshtein.
+- Demo sırası: tam ad/alias → Trie öneki → AVL token → alt dize → ilçe/hat →
+  fuzzy; eşit puanda popülerlik.
+- Tam ağ kendi indeksini kullanır; aynı adlı farklı duraklar birleştirilmez.
+- `Göztepe` (M4) ve `Göztepe Mahallesi` (M7) ayrı kayıtlardır.
 
-### 6.1 Veri yükleme ve doğrulama
+## 8. Harita
 
-`TransitGraph::load("data/transit")`:
+### 8.1 UnifiedMap
 
-- `mvp.json` şemasını (`rotaist.transit.mvp.v1`) ve `route_shapes.geojson`
-  `FeatureCollection` yapısını doğrular,
-- istasyon kimliklerini, OSM ID'lerini ve HTTPS kaynak URL'lerini denetler,
-- sürüş kenarlarının geometri uçlarının istasyon koordinatlarıyla eşleşmesini
-  ister,
-- aktarma kenarlarında geometri bulunmasını reddeder,
-- aynı isim veya koordinatı otomatik aktarma yapmaz.
+- `MapView` (şematik) ve `OsmMap` (raster) üzerinde tek cephe.
+- `set_style`, `handle_event`, `set_overlay`, `clear_overlay`, `focus_route`,
+  `set_selected_leg`, `focus_leg`, `fit`.
+- `set_current(nullptr)` güvenli; başarısız rotada eski işaretçi kalmaz.
 
-Kapsam: 18 servis noktası, 14 sürüş kenarı, 2 açık aktarma kenarı, 14 OSM
-LineString ve 294 koordinat. M1B 9, B1 4, M4 4 servis noktası; M7 Göztepe
-Mahallesi 1 izole noktadır. M1A/M1B ortak koridoru yalnız meta veridir; M1A
-rotalanmaz.
+### 8.2 OsmMap ve StopLayer
 
-### 6.2 En az sürüş segmenti — gerçek 0-1 BFS
+- `src/gui/map/stop_layer.hpp`: ızgara tabanlı görünür alan sorgusu.
+- `src/gui/map/full_markers.hpp`: 22.737 durak için hafif marker (isim/hat
+  metni kopyalanmaz).
+- Kümeleme: `zoom < 12.5` veya görünür durak > 1200.
+- Seçili başlangıç/varış küme modunda da çizilir.
+- Tıklama önceliği: doğrudan durak ≤5 px → rota çizgisi → yakın durak ≤14 px.
+- Şehir ölçeğinde bacak seçimi için zoom gerekir.
+- Rota çizgisi küme işaretlerinin üstünde yeniden çizilir.
 
-`least_stops()`:
+### 8.3 Geometri çizimi
 
-- sürüş kenarı ağırlığı **1**, aktarma kenarı ağırlığı **0**,
-- elle yazılmış `ds::Deque` kullanılır,
-- 0 ağırlıklı geçişler öne, 1 ağırlıklı geçişler arkaya eklenir,
-- bayat kuyruk kayıtları `du != dist[u]` ile atılır,
-- karmaşıklık `O(V + E)`.
+| Sınıf | Çizim |
+|---|---|
+| `Official` | Düz |
+| `Gtfs2024` | Kesikli |
+| `StopPolyline` | Kesikli |
+| `Schematic` | Kesikli |
+| `None` | Çizgi yok |
 
-Bu, “en az durak” adını taşısa da gerçek MVP'de doğru ölçü **sürüş
-segmenti**dir; servis noktası ziyaretleri aktarma uçları nedeniyle daha
-fazladır.
+Kopuk geometri parçaları arasına çizgi çizilmez. İmporter bir
+`MultiLineString` parçasını 150 m'den uzak başka parçaya bağlamaz; geometriyi
+atlar ve durak polylinesi yedeğine düşer. Mevcut kaynakta 0 MultiLineString
+vardır.
 
-### 6.3 En az aktarma — leksikografik Dijkstra
+## 9. Güzergâh paneli
 
-`least_transfers()`:
+- Tam genişlik, üst çizgiden yeniden boyutlandırma, daraltma.
+- Dikey kaydırma; uzun adlar ve süre/veri notları sarılır.
+- `route_count_summary()` tek dil kaynağı.
+- Bacak satırları: hat kodu/rengi, biniş–iniş, sürüş segmenti, süre durumu.
+- Panelden bacak seçimi haritayı vurgular; haritadan bacak seçimi paneli
+  kaydırır (`INTEGRATED`).
 
-- öncelik çifti `(transfer, ride_segment)`dir; önce aktarma, sonra sürüş
-  segmenti en küçültülür,
-- elle yazılmış `ds::MinHeap` kullanılır,
-- her düğüm için `(dt, dr)` çifti saklanır; yalnız aynı çift bayat sayılır,
-- karmaşıklık `O((V + E) log V)`.
+## 10. Veri katmanları
 
-### 6.4 Alternatif arama — kenar dışlama adayları
-
-`alternative_candidates()` **K-shortest paths değildir**. Seçilmiş rotanın her
-kenarını sırayla dışlayıp aynı modda yeniden arama yapar; bulunan adayları
-imza ile tekilleştirir ve moda göre sıralar. Bu nedenle:
-
-- aynı rota tekrar sunulmaz,
-- “İstanbul genelinde alternatif yok” iddiası üretilmez,
-- sonuçlar yalnız bu dar ağdaki kenar dışlama adaylarıdır.
-
-### 6.5 Sonuç dönüşümü
-
-`TransitRouteProvider`, ham `Step` dizisini panel için anlamlı bacaklara
-gruplar:
-
-- aynı hat üzerindeki ardışık sürüş adımları tek bacak,
-- her aktarma kenarı ayrı bacak,
-- sürüş bacağı `stops` listesini ve doğrulanmış geometriyi taşır,
-- aktarma bacağı yalnız uç noktaları taşır; yürüme süresi/geometrisi yoktur,
-- `time_known=false`, süre/ücret/canlı sefer notu açıkça gösterilir.
-
-## 7. Ortak arama
-
-`src/core/text.hpp` iki profil için de tek normalizasyon kaynağıdır:
-
-- `fold_tr`: Türkçe I/İ/ı/i ve diğer harfleri ASCII arama anahtarına katlar,
-- `normalize_key`: noktalama ve fazla boşlukları temizler,
-- `tokenize`: kelimelere ayırır,
-- `edit_distance`: sınırlı Levenshtein (erken çıkış).
-
-Gerçek ağ aramasında puan sırası:
-
-1. tam ad,
-2. tam kimlik,
-3. tam alternatif ad,
-4. ad öneki,
-5. kimlik parçası,
-6. kelime öneki,
-7. ad içi,
-8. ilçe,
-9. hat kodu / türü,
-10. sınırlı fuzzy.
-
-Demo aramasında ek olarak Trie popülerliği eşit puanda öncelik verir; AVL
-token/ilçe/hat indeksleri kullanılır. İki profilde de gösterilen adlar
-değiştirilmez. Aynı adlı farklı servis noktaları birleştirilmez:
-`Göztepe` (M4) ile `Göztepe Mahallesi` (M7) ayrı sonuçlardır. M7 izole olduğu
-için M7'ye rota bulunamaz.
-
-## 8. Harita ve güzergâh paneli
-
-### 8.1 `UnifiedMap`
-
-`UnifiedMap`, `MapView` (şematik) ve `OsmMap` (raster) üzerinde tek cephe
-sunar:
-
-- `set_style()`: profil değişiminde harita türünü seçer,
-- `handle_event()`: tıklama/pan/zoom olaylarını aktif haritaya yönlendirir,
-- `set_overlay()` / `clear_overlay()`: ortak rota overlay'i,
-- `focus_route()`: rota tamamlanınca otomatik fit,
-- `set_selected_leg()` / `focus_leg()`: panelden seçilen bacağı vurgular ve
-  kadrajlar,
-- `fit()`: rota yoksa ağın tamamına döner.
-
-OSM haritası:
-
-- raster karolar, pan/zoom, önbellek/çevrimdışı mod,
-- doğrulanmış istasyon markerları ve ağ çizgileri,
-- rota geometrisi, başlangıç/varış ve aktarma markerları,
-- seçili bacak kalınlaştırması,
-- görünür `© OpenStreetMap contributors` atfı ve copyright bağlantısı.
-
-Aktarma için düz çizgi veya yürüme geometrisi çizilmez.
-
-### 8.2 Güzergâh paneli
-
-Panel tam genişlikte, üst kenarından sürüklenerek yeniden boyutlandırılabilir,
-daraltılabilir ve yatay/dikey kaydırılabilir. İçerik:
-
-- `route_count_summary()` özeti,
-- bilinen süre varsa toplam süre; gerçekte süre yok notu,
-- bayat sonuç uyarısı,
-- bacak satırları: hat kodu/rengi, biniş–iniş, sürüş segmenti sayısı,
-- seçili bacak vurgusu ve haritada kadraj.
-
-Panel ve harita aynı `RouteResult` nesnesini kullanır; ayrı bir rota modeli
-yoktur. Panelden haritaya bacak seçimi `INTEGRATED`'dır. Haritadan tıklanan
-bacağın panelde seçilmesi bu sürümde `NOT_IMPLEMENTED`'dır.
-
-## 9. Veri katmanları
-
-| Yol | Rol | Runtime rota kaynağı mı? |
+| Yol | Rol | Runtime rota kaynağı |
 |---|---|---|
-| `data/stops.csv`, `data/lines.json` | 46 duraklı demo ağı | Evet (demo profili) |
-| `data/transit/mvp.json`, `data/transit/route_shapes.geojson` | Doğrulanmış dar gerçek MVP | Evet (gerçek profil) |
-| `data/istanbul/` | Faz 2 katalog/inceleme prototipleri, `routing_ready=false` | **Hayır** |
-| `data/geodata/metro_station_records.json` | Lisansı uç noktaya özgü doğrulanmamış yerel snapshot | **Hayır**; `.gitignore`'da, kod okumaz |
-| `data/raw/osm/` | OSM kaynak anlık görüntüleri ve manifest | Yalnız kaynak/kanıt |
+| `data/network/network.json` | Tam İstanbul çok modlu ağ | **Evet (varsayılan)** |
+| `data/transit/` | Dar Gerçek MVP (M1B/B1/M4) | Evet (ikincil profil) |
+| `data/stops.csv`, `data/lines.json` | 46 duraklı demo | Evet (demo) |
+| `data/istanbul/` | Katalog/inceleme, `routing_ready=false` | Hayır |
+| `data/geodata/metro_station_records.json` | Lisansı doğrulanmamış yerel snapshot | Hayır; `.gitignore` |
+| `data/raw/osm/` | OSM kaynak anlık görüntüleri | Yalnız kanıt |
 
-`data/istanbul/` ve `data/geodata/` birbirine karıştırılmamalıdır. İlki
-inceleme kataloğu, ikincisi dağıtılmayan yerel snapshot'tır. Gerçek rota
-yalnız `data/transit/` üzerinden üretilir.
+## 11. CLI
 
-## 10. CLI ve profil davranışı
+| Komut | Profil |
+|---|---|
+| `rotaist-gui` | Tüm İstanbul (varsa) |
+| `--full` | Tüm İstanbul |
+| `--full --full-example` | Tüm İstanbul + Esenler → Göztepe |
+| `--real` | Gerçek MVP |
+| `--real --demo` | Gerçek MVP + örnek rota |
+| `--demo` / `--schematic` | Demo / şematik |
+| `--offline` | Karo ağı yok |
 
-| Komut | Profil | Başlangıç örneği / harita |
-|---|---|---|
-| `rotaist-gui` | Gerçek (geçerliyse) | OSM, örnek yok |
-| `rotaist-gui --real` | Gerçek | OSM, örnek yok |
-| `rotaist-gui --demo` | Demo | Şematik, Levent → Kadıköy, 08:00 |
-| `rotaist-gui --real --demo` | Gerçek | OSM, Esenler → Göztepe |
-| `rotaist-gui --schematic` | Demo | Şematik |
-| `rotaist-gui --offline` | Aktif profil | Karo ağı kullanılmaz |
+Test/otomasyon: `--screenshot`, `--frames`, `--width`, `--height`, `--data`,
+`--headless`, `--tile-url`, `--tile-cache`, `--allow-local-http`,
+`--self-test`.
 
-`--screenshot`, `--frames`, `--width`, `--height`, `--data`, `--headless`,
-`--tile-url`, `--tile-cache` ve `--allow-local-http` test/otomasyon içindir.
-`rotaist-cli` eski demo CLI'sidir; `rotaist-transit` dar gerçek ağ CLI'sidir.
+## 12. Test mimarisi
 
-## 11. Test mimarisi
+- `test_transit`: MVP grafı, 0-1 BFS, Dijkstra, aktarma, geometri.
+- `test_network`: tam ağ kimlik, arama, servis, tarih.
+- `test_data_quality`: veri sayıları, desensiz durak, aktarma sınıfları.
+- `test_routing`: 500T/34AS/E-3/SG-2, dokuz tür, çok modlu, tarih, 2024.
+- `test_geometry`: kaynaklı geometri ve durak uyumu.
+- `test_ui_model`: varsayılan profil, tarih, uzamsal katman, etiketler.
+- `test_architecture`: tek GUI/tek döngü, panel bileşeni, CMake bağları.
+- `test_ds` / `test_model` / `test_algo` / `test_service` / `test_search` /
+  `test_geo` / `test_tiles` / `test_istanbul_catalog` korunur.
+- `rotaist-gui --self-test`: sentetik SFML olayları; fiziksel fare değil.
 
-- `test_transit`: gerçek graf, sıra, sayaçlar, ters rota, aktarma kanıtı,
-  M7 izolasyonu, fit ve kenar dışlama adayları.
-- `test_app`: iki sağlayıcı, ortak `RouteResult`, Esenler → Göztepe sayaçları,
-  Göztepe/M7 ayrımı, Türkçe normalizasyon, profil izolasyonu, Deque,
-  undo/redo.
-- `test_architecture`: tek GUI/tek döngü, `real_gui` panel bileşeni, CMake
-  bağlantıları, OSM'nin veri opsiyonelliği.
-- `cli_transit`: gerçek CLI çıktısında “14 sürüş segmenti, 2 aktarma,
-  17 servis noktası ziyareti” ifadesi.
-- Eski testler (`test_ds`, `test_model`, `test_algo`, `test_service`,
-  `test_search`, `test_geo`, `test_tiles`, `test_istanbul_catalog`) korunur.
+## 13. Bilinçli sınırlar
 
-Ayrıntılı sayılar ve son doğrulama için `PROJECT_STATUS.md`.
+- HAVAİST, minibüs, taksi dolmuş ve eksik güncel vapur hatları yok.
+- Süre/ücret/canlı sefer/erişilebilirlik bilinmiyorsa boş/null.
+- Gerçek yaya ağı yok; düz aktarma çizgisi yürüme rotası değil.
+- `calendar_dates.txt` yok; tatil/istisna uygulanamaz.
+- 299 desensiz hat ve 8.329 rotaya girmeyen durak vardır.
+- 348 aktarmanın hiçbiri bağımsız doğrulanmış değildir.
+- Alternatifler K-shortest değildir.
+- OSM karo kullanımı ağ ve OSM politikasına bağlıdır.
 
-## 12. Bilinçli sınırlar
+## 12. Yer indeksi ve konumdan konuma rota (Aşama 9)
 
-- Gerçek ağ yalnız M1B / Marmaray B1 / M4 koridorudur. M2, M3, M5, otobüs ve
-  vapur yoktur.
-- Süre, bekleme, ücret, canlı sefer, erişilebilirlik ve aktarma yürüme
-  geometrisi **bilinmiyorsa boş/null kalır**; tahmin üretilmez.
-- Kanonik fiziksel istasyon kataloğu ve ilçe eşlemesi tamamlanmamıştır.
-- Alternatif arama K-shortest paths değildir; kenar dışlama adaylarıdır.
-- OSM raster kullanımı OSM karo politikasına ve ağ erişimine bağlıdır.
-- Fiziksel masaüstünde insan tarafından manuel GUI testi yapılmamıştır;
-  otomatik ekran görüntüsü ve birim testleri vardır.
+- `places::PlaceIndex` (`src/places/place_index.cpp`): UTF-8 TSV yükler,
+  sıralı ad indeksi ve token ters indeksi kurar. Önek, token, bitişik yazım ve
+  Damerau (OSA) adayları üretir; her adayda skor hesaplanır.
+- `app::UnifiedSearch`: sağlayıcı durak araması ile yer aramasını birleştirir,
+  tür dengesi uygular, aynı adlı durakları sunumda gruplar.
+- `app::RouteEndpoint` + `FullRouteProvider::routes_endpoints`: nokta, durak
+  veya yer ucunu kabul eder. Nokta için 1200 m içinde en fazla 6 aday,
+  `Network::routes_from_candidates` ile çok kaynaklı Dijkstra. Ana graf
+  kopyalanmaz; sanal düğüm eklenmez.
+- Yürüme bacakları `walk=true`, `from_is_point/to_is_point` ve "düz çizgi
+  tahmini" notu ile işaretlenir. Kıta/ilçe su geçişi adayı elenir.
+- Harita: gizli marker tıklanamaz; premium türler z≥9,5, otobüs z≥14,2.
+  Küme sayıları varsayılan kapalı, gelişmiş görünümde açılır.
+- Test: `tests/test_places.cpp` (gerçek veri), `test_ui_model` konum uçları,
+  `--self-test` gizli marker/katman/konum rotası.

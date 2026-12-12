@@ -20,7 +20,8 @@ public:
         return "M1B / Marmaray / M4 koridoru · 18 servis noktası · 14 sürüş kenarı · 2 aktarma";
     }
     std::string data_note() const override {
-        return "© OpenStreetMap contributors (ODbL) · doğrulanmış sınırlı koridor";
+        return "© OpenStreetMap contributors (ODbL) · doğrulanmış sınırlı koridor · "
+               "süre, ücret, canlı sefer, erişilebilirlik ve aktarma yürüme geometrisi yok";
     }
     bool ready() const override { return ready_; }
     std::string error() const override { return error_; }

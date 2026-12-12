@@ -44,9 +44,10 @@ public:
         return out;
     }
 
-    // Süreye göre sıralı özet (quicksort — gerçek kullanım).
+    // Süreye göre sıralı özet. Eşit durum/sürede istek sırası korunmalı:
+    // kararlı mergesort gerçek kullanım (quicksort diğer raporlarda kullanılır).
     static ds::DynamicArray<Result> sorted_by_time(ds::DynamicArray<Result> results) {
-        ds::quicksort(results, [](const Result& a, const Result& b) {
+        ds::mergesort(results, [](const Result& a, const Result& b) {
             if (a.route.status != b.route.status) return a.route.status < b.route.status;
             return a.route.total_min < b.route.total_min;
         });

@@ -12,7 +12,7 @@ cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Release -DCMAKE_PREFIX_PATH='C:/
 cmake --build build -j 4
 ctest --test-dir build --output-on-failure
 
-# Varsayılan: gerçek MVP (veri geçerliyse), OSM harita
+# Varsayılan: Tüm İstanbul (veri geçerliyse), OSM harita
 .\build\rotaist-gui.exe
 
 # Açık profil
@@ -78,7 +78,7 @@ bilgilerini ayrıca kontrol etmelidir.
   `RouteProvider`/`RouteResult` sözleşmesine bağlıdır.
 - Demo ve gerçek profiller aynı GUI, aynı `GuiState`, aynı `UnifiedMap` ve
   aynı güzergâh panelini kullanır.
-- Arama iki profilde de `src/core/text.hpp` normalizasyonunu kullanır;
+- Arama üç profilde de `src/core/text.hpp` normalizasyonunu kullanır;
   `Göztepe` (M4) ile `Göztepe Mahallesi` (M7) ayrı sonuçlardır.
 - En az sürüş segmenti gerçek 0-1 BFS (`ds::Deque`), en az aktarma
   leksikografik `(aktarma, sürüş segmenti)` Dijkstra (`ds::MinHeap`) ile
@@ -91,7 +91,7 @@ bilgilerini ayrıca kontrol etmelidir.
 
 ## GUI davranışı
 
-- Varsayılan profil gerçek MVP'dir (veri geçerliyse); harita OSM raster.
+- Varsayılan profil Tüm İstanbul'dur; tam ağ yoksa Gerçek MVP, o da yoksa Demo açılır.
 - `--real --demo` Esenler → Göztepe örneğini seçer ve rotayı hesaplar.
 - `--demo` Levent → Kadıköy, 08:00 demo örneğini açar.
 - `--schematic` demo/şematik görünümü açar.
@@ -101,13 +101,14 @@ bilgilerini ayrıca kontrol etmelidir.
 - Güzergâh paneli: tam genişlik, sürükleyerek yeniden boyutlandırma,
   daralt/aç, kaydırma, bacak satırları ve seçili bacak vurgusu.
 - Panelden seçilen bacak haritada vurgulanır ve kadrajlanır. Haritadan
-  tıklanan bacağın panelde seçilmesi `NOT_IMPLEMENTED`.
+  tıklanan bacak da panelde seçilir; seçim çift yönlüdür (`INTEGRATED`).
 
 ## Test ve sınırlar
 
-- Windows/MSYS2 UCRT64 Release derlemesi başarılı; CTest **12/12** geçti.
-- `test_transit`, `test_app`, `test_architecture` ve `cli_transit` yeni
-  regresyonları kapsar; eski testler korunur.
+- Windows/MSYS2 UCRT64 Release derlemesi başarılı; CTest **17/17** geçti.
+- `test_transit`, `test_app`, `test_architecture`, `test_network`,
+  `test_data_quality`, `test_routing`, `test_geometry`, `test_ui_model` ve
+  `cli_transit` regresyonları kapsar; eski testler korunur.
 - Windows'ta gerçek pencere açılarak `--real --demo --offline` ve `--demo
   --offline` otomatik ekran görüntüleri alındı ve incelendi. Kanıt:
   `docs/figures/gui-gercek-mvp.png`, `docs/figures/gui-demo-guncel.png`.

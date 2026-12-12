@@ -1,0 +1,103 @@
+{
+  "schema": "rotaist.places.v1",
+  "generated_at": "2026-12-09",
+  "source": {
+    "name": "BBBike Istanbul OSM extract",
+    "url": "https://download.bbbike.org/osm/bbbike/Istanbul/Istanbul.osm.pbf",
+    "license": "ODbL 1.0",
+    "attribution": "© OpenStreetMap contributors",
+    "pbf_sha256": "d4ade9838ea9c42c890c12ed2daf48c1d037680595fad194839290a70c6079bd",
+    "download_date": "2026-12-09"
+  },
+  "method": "Yerel PBF ayrıştırma (tools/import_places.py). Nominatim veya başka bir genel API kullanılmadı.",
+  "files": {
+    "places": {
+      "path": "places.tsv",
+      "records": 160415
+    },
+    "stop_districts": {
+      "path": "stop_districts.tsv",
+      "records": 18053
+    },
+    "districts": {
+      "path": "districts.json",
+      "districts": 34,
+      "neighbourhoods": 726
+    }
+  },
+  "counts": {
+    "by_kind": {
+      "address": 34907,
+      "place": 891,
+      "poi": 72607,
+      "street": 52010
+    },
+    "by_category": {
+      "Adres": 34907,
+      "Semt": 781,
+      "Mahalle": 24,
+      "İlçe": 34,
+      "Köy": 22,
+      "Kasaba": 29,
+      "Şehir": 1,
+      "Bina": 14340,
+      "Kafe": 3473,
+      "Restoran": 6626,
+      "Mağaza": 18299,
+      "Market": 5260,
+      "ATM": 874,
+      "Park": 1593,
+      "Otel": 1710,
+      "Okul": 2188,
+      "İbadet yeri": 2437,
+      "Polis": 149,
+      "Kütüphane": 247,
+      "Sağlık kuruluşu": 915,
+      "Hastane": 322,
+      "Ofis": 3067,
+      "İstasyon": 208,
+      "Otogar": 109,
+      "Tarihî yer": 490,
+      "Taksi durağı": 169,
+      "Eczane": 4332,
+      "Kamu kurumu": 441,
+      "Spor merkezi": 180,
+      "Turistik yer": 163,
+      "AVM": 476,
+      "Otopark": 527,
+      "Oyun alanı": 64,
+      "Üniversite": 159,
+      "Belediye": 91,
+      "Müze": 141,
+      "Sanat eseri": 97,
+      "Spor alanı": 200,
+      "Spor salonu": 186,
+      "Banka": 1427,
+      "Pazar": 129,
+      "Toplum merkezi": 152,
+      "Kültür merkezi": 59,
+      "İskele": 124,
+      "Adliye": 12,
+      "Yapı": 44,
+      "Stadyum": 21,
+      "Tiyatro": 69,
+      "İtfaiye": 75,
+      "Akvaryum": 6,
+      "Postane": 291,
+      "Benzinlik": 482,
+      "Piknik alanı": 37,
+      "Seyir noktası": 20,
+      "Su parkı": 1,
+      "Marina": 12,
+      "Sinema": 48,
+      "Eğlence parkı": 22,
+      "Galeri": 25,
+      "Kongre merkezi": 10,
+      "Terminal": 2,
+      "Hayvanat bahçesi": 3,
+      "Havalimanı": 3,
+      "Cadde/Sokak": 52010
+    }
+  },
+  "coverage_note": "Yalnız OSM'de adı veya kapı numarası olan kayıtlar indekslenir. OSM'de bulunmayan adres/kurum uydurulmaz. Eksik kapsam gerçek eksikliktir; bu dosyalar kaynak anlık görüntüsüdür."
+}

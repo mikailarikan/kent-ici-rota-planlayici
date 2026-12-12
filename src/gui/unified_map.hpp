@@ -28,8 +28,16 @@ public:
     MapAction handle_event(const sf::Event& e, GuiState& st) {
         if (style_ == MapStyle::Schematic) return schematic_.handle_event(e, st);
         MapAction act;
-        const int place = osm_.handle_event(e);
+        int leg = -1;
+        double lat = 0, lon = 0;
+        const int place = osm_.handle_event(e, &leg, &lat, &lon);
         if (place >= 0) { act.type = MapAction::OpenStation; act.stop = place; }
+        else if (leg >= 0) { act.type = MapAction::SelectLeg; act.leg = leg; }
+        else if (lat != 0.0 || lon != 0.0) {
+            act.type = MapAction::PickPoint;
+            act.lat = lat;
+            act.lon = lon;
+        }
         return act;
     }
     void update(float dt, GuiState& st) {
@@ -60,6 +68,12 @@ public:
         osm_.set_selected_leg(overlay_leg);
     }
     void set_current(const app::RouteResult* r) { current_ = r; }
+    void set_selected_stops(int origin, int dest) { osm_.set_selected_stops(origin, dest); }
+    void set_selected_point(bool has, double lat, double lon, const std::string& label) {
+        osm_.set_selected_point(has, lat, lon, label);
+    }
+    void set_mode_mask(std::uint32_t mask) { osm_.set_mode_mask(mask); }
+    void focus_point(double lat, double lon, double zoom = 15.5) { osm_.focus_point(lat, lon, zoom); }
 
     void set_overlay(const app::MapOverlay& ov) { osm_.set_overlay(ov); }
     void clear_overlay() { osm_.clear_overlay(); }
